@@ -28,7 +28,19 @@ done
 KUBECTL_BIN="${AYDA_KUBECTL:-kubectl}"
 SKCTL_BIN="${AYDA_SKCTL:-skctl}"
 AYDA_BACKEND="${AYDA_BACKEND:-kubectl}"
-AYDA_VERSION="3.0.0"
+# ayda'ның үз версиясе (semver; татар катламы үзгәрешләре) / ayda's own
+# semantic version: MAJOR for breaking changes in the Tatar layer. The
+# release tag (v<Kubernetes>-tatar.<N>) is the dish's: kullama/recipe.yaml.
+AYDA_VERSION="3.1.0"
+
+# ayda_versions — what it is made of: "ayda 3.1.0 · Kubernetes v1.37.3".
+ayda_versions() {
+  local k8s
+  k8s="$(kullama_get ayda.upstream 2>/dev/null)"; k8s="${k8s##*@}"
+  printf 'ayda %s' "$AYDA_VERSION"
+  [ -n "$k8s" ] && printf ' · Kubernetes %s' "$k8s"
+  return 0
+}
 
 # --- Декорацияләр / decorations -----------------------------------------
 _footer_extras() {
@@ -132,7 +144,8 @@ maybe_welcome() {
 # --- Ярдәм / help --------------------------------------------------------
 _help_tt() {
   cat <<HLP | alif_render
-  ӘЙДӘ (ayda) — Татарнетес идарә коралы  v${AYDA_VERSION}
+  ӘЙДӘ (ayda) — Татарнетес $(kullama_version) идарә коралы
+  $(ayda_versions)
   Милли kubectl / a national kubectl.
 
   КУЛЛАНУ:
@@ -175,7 +188,8 @@ HLP
 }
 _help_en() {
   cat <<HLP
-  ayda — Tatarnetes control tool  v${AYDA_VERSION}
+  ayda — Tatarnetes $(kullama_version) control tool
+  $(ayda_versions)
   A national kubectl: Tatar commands translated to kubectl.
 
   USAGE:
@@ -212,7 +226,8 @@ show_version() {
   tat_carpet
   local name=Татарнетес
   [ "$AYDA_LANG" = tt ] && name="$(printf '%s' "$name" | alif_render)"
-  tat_bold "  $name / Tatarnetes  v${AYDA_VERSION}"
+  tat_bold "  $name / Tatarnetes  $(kullama_version)"
+  printf '%b\n' "  $(ayda_versions)" >&2
   printf '%b\n' "  ${TAT_GREEN}$(t version.tagline)${TAT_RESET}" >&2
   printf '%b\n' "  ${TAT_DIM}$(t version.dedication)${TAT_RESET}" >&2
   _calendar_notice

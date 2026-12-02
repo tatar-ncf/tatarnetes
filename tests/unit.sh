@@ -261,6 +261,10 @@ eq "kubepkg requires that very freeze"    "1" "$(grep -c "package: tatarnetes-fr
 eq "the freeze chart runs the dish's tag" "\"$dishv\"" "$(sed -n 's/^appVersion: *\("[^"]*"\).*/\1/p' charts/tatarnetes-freeze/Chart.yaml)"
 eq "ayda's upstream is .upstream-version" "kubernetes/kubernetes@$(cat .upstream-version)" "$(kullama_get ayda.upstream)"
 eq "TatarOS is built on the pinned kuberoot" "kuberoot-dev/kuberoot@$(kullama_get kuberoot)" "$(kullama_get tataros.upstream)"
+eq "версия: the dish's tag" "$dishv" "$(AYDA_NO_TEA=1 bash bin/ayda версия 2>&1 | sed -n 1p | awk '{print $NF}')"
+eq "версия: ayda and Kubernetes" "ayda $(sed -n 's/^AYDA_VERSION="\(.*\)"/\1/p' bin/ayda) · Kubernetes $(cat .upstream-version)" \
+   "$(AYDA_NO_TEA=1 bash bin/ayda версия 2>&1 | sed -n 2p | sed 's/^ *//')"
+eq "ярдәм: the dish's tag" "1" "$(bash bin/ayda ярдәм 2>&1 | sed -n 1p | grep -c "Татарнетес $dishv идарә")"
 eq "the release tag is the next tag"      "1" "$(grep -c "| Next tag | \`$dishv\`" RELEASING.md)"
 missing=""; for n in $(kullama_get ingredients); do [ -n "$(kullama_get "$n")" ] && [ -n "$(kullama_get "$n.repo")" ] || missing="$missing $n"; done
 eq "every ingredient has a pin and a repo" "" "$missing"
@@ -269,7 +273,7 @@ cat > "$STUBD/curl" <<'CEOF'
 #!/usr/bin/env bash
 url="${!#}"; printf '%s\n' "$url" >> "$CLOG"
 case "$url" in
-  */kubernetes/kubernetes/*)        printf '{"url":"x","tag_name":"%s","name":"y"}\n200' "${K8S_LATEST:-v1.37.2}" ;;
+  */kubernetes/kubernetes/*)        printf '{"url":"x","tag_name":"%s","name":"y"}\n200' "${K8S_LATEST:-$K8S_PIN}" ;;
   */tatar-ncf/tatarnetes/*)         printf '{"tag_name": "v1.37.1-tatar.0"}\n200' ;;
   */kubernetes-sigs/headlamp/*)     printf '{"tag_name":"v0.46.0"}\n200' ;;
   */kuberoot-dev/kuberoot/*)        printf '{"message":"Not Found"}\n404' ;;
@@ -282,7 +286,8 @@ printf '%s\n' "$*" >> "$KLOG"
 printf 'ghcr.io/tatar-ncf/tatarnetes-freeze:%s' "$FREEZE_TAG"
 KEOF
 chmod +x "$STUBD/curl" "$STUBD/kubectl"
-export CLOG="$STUBD/curl.log" KLOG="$STUBD/kubectl.log"
+K8S_PIN="$(cat .upstream-version)"
+export CLOG="$STUBD/curl.log" KLOG="$STUBD/kubectl.log" K8S_PIN
 eq "latest release from GitHub"   "v1.37.1-tatar.0" "$(AYDA_CURL="$STUBD/curl" kullama_latest tatar-ncf/tatarnetes)"
 eq "no releases → rc 2"           "2" "$(AYDA_CURL="$STUBD/curl" kullama_latest kuberoot-dev/kuberoot >/dev/null; echo $?)"
 eq "rate limit → rc 1"            "1" "$(AYDA_CURL="$STUBD/curl" kullama_latest tatar-ncf/tataros >/dev/null; echo $?)"
@@ -292,7 +297,7 @@ dish() { AYDA_NO_TEA=1 AYDA_CURL="$STUBD/curl" AYDA_KUBECTL="$STUBD/kubectl" bas
 out="$(FREEZE_TAG="$dishv" dish куллама)"; rc=$?
 eq "matching freeze → rc 0"       "0" "$rc"
 case "$out" in *"урнашкан: $dishv — савыттагыча"*"Куллама әзер"*) ok "  installed freeze matches, dish ready";; *) bad "  installed freeze matches, dish ready" "…савыттагыча…Куллама әзер" "$out";; esac
-case "$out" in *"kubernetes/kubernetes@v1.37.2 — апстрим белән тигез"*) ok "  upstream level";; *) bad "  upstream level" "апстрим белән тигез" "$out";; esac
+case "$out" in *"kubernetes/kubernetes@$K8S_PIN — апстрим белән тигез"*) ok "  upstream level";; *) bad "  upstream level" "апстрим белән тигез" "$out";; esac
 case "$out" in *"апстримда релиз юк"*) ok "  kuberoot has no releases";; *) bad "  kuberoot has no releases" "апстримда релиз юк" "$out";; esac
 case "$out" in *"соңгы релиз: белеп булмады"*) ok "  rate-limited latest: could not tell";; *) bad "  rate-limited latest" "белеп булмады" "$out";; esac
 eq "  one read of the freeze image" "1" "$(grep -c 'get deployments -A -l app.kubernetes.io/name=tatarnetes-freeze' "$KLOG")"

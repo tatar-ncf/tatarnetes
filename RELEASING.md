@@ -32,6 +32,10 @@
    `kubectl` фигыльләре үзгәргәндә генә карала.
 4. **Семантик.** Татар катламындагы каршылыклы (breaking) үзгәрешләр
    `-tatar.<N>` санын түгел, ә аерым `MAJOR` тамгасын арттыра (кара: тамгалар).
+   Бу — `ayda`'ның үз версиясе (`bin/ayda`, `AYDA_VERSION`, semver): яңа
+   мөмкинлек MINOR'ны, төзәтмә PATCH'ны арттыра. Релиз тамгасы
+   `kullama/recipe.yaml`да; `ayda версия` һәм `ayda ярдәм` икесен дә һәм
+   Kubernetes версиясен күрсәтә (мәс. `v1.37.3-tatar.1`, `ayda 3.1.0`).
 
 ### Каналлар
 
@@ -61,11 +65,12 @@
 
 | | |
 |---|---|
-| Апстрим | Kubernetes **v1.37.2** (`.upstream-version`) |
-| Киләсе тег | `v1.37.2-tatar.1` (stable: 1.37 минорының патч-яңартуы; `v1.37.1-tatar.0` — edge иде) |
-| Тикшерелгән kubectl | v1.37.2 (чын бинар белән сыналды: фигыльләр һәм `--help` v1.37.1 белән бер үк) |
+| Апстрим | Kubernetes **v1.37.3** (`.upstream-version`) |
+| Киләсе тег | `v1.37.3-tatar.1` (stable: 1.37 минорының патч-яңартуы; `v1.37.1-tatar.0` — edge иде) |
+| `ayda` | 3.1.0 |
+| Тикшерелгән kubectl | v1.37.3 (чын бинар белән сыналды: фигыльләр v1.37.2 белән бер үк, `--help`'та `proxy` гына үзгәрде) |
 | Kubernetes кластеры | kubectl рәсми рәвештә apiserver'дан бер минорга кадәр аерыла ала: 1.36, 1.37, 1.38 |
-| TatarOS | `v3.0.0-tatar.0`, kuberoot нигезендә — эчендә Kubernetes 1.37 |
+| TatarOS | `v0.2.0-tatar.0`, kuberoot v0.2.0 нигезендә — эчендә Kubernetes 1.37 |
 
 **v1.31.0 → v1.37.1: `ayda` өчен нәрсә үзгәрде**
 
@@ -80,6 +85,11 @@
 
 **v1.37.1 → v1.37.2:** kubectl фигыльләре дә, бер генә `--help` тә үзгәрмәде —
 сүзлеккә тияргә кирәк булмады.
+
+**v1.37.2 → v1.37.3:** фигыльләр шул ук. `kubectl proxy` `--reject-paths`
+килешү буенча хәзер төен прокси аша `run` юлын да кире кага
+(`^/api/.*/nodes/.*/proxy/run`). `ayda proxy` kubectl'га үзгәрешсез
+үткәрелә, сүзлеккә тияргә кирәк булмады.
 
 ## English
 
@@ -102,7 +112,11 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
 3. **Thin shell** — the Tatar layer (`bin/`, `lib/`) is upstream-independent;
    the dictionary is revisited only when upstream `kubectl` verbs change.
 4. **Semantics** — breaking changes in the Tatar layer bump a separate `MAJOR`
-   marker, not the `-tatar.<N>` counter.
+   marker, not the `-tatar.<N>` counter. That marker is `ayda`'s own semantic
+   version (`AYDA_VERSION` in `bin/ayda`): a new feature bumps MINOR, a fix
+   bumps PATCH. The release tag lives in `kullama/recipe.yaml`; `ayda версия`
+   and `ayda ярдәм` print both, plus the Kubernetes version (for example
+   `v1.37.3-tatar.1`, `ayda 3.1.0`).
 
 ### Channels
 
@@ -125,11 +139,12 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
 
 | | |
 |---|---|
-| Upstream | Kubernetes **v1.37.2** (`.upstream-version`) |
-| Next tag | `v1.37.2-tatar.1` (stable: patch update of the 1.37 minor; `v1.37.1-tatar.0` was the edge cut) |
-| Verified kubectl | v1.37.2 (checked against the real binary: verb set and every `--help` identical to v1.37.1) |
+| Upstream | Kubernetes **v1.37.3** (`.upstream-version`) |
+| Next tag | `v1.37.3-tatar.1` (stable: patch update of the 1.37 minor; `v1.37.1-tatar.0` was the edge cut) |
+| `ayda` | 3.1.0 |
+| Verified kubectl | v1.37.3 (checked against the real binary: verb set identical to v1.37.2; only `proxy --help` changed) |
 | Clusters | kubectl's official skew is one minor either way: 1.36, 1.37, 1.38 |
-| TatarOS | `v3.0.0-tatar.0`, built on kuberoot — ships Kubernetes 1.37 |
+| TatarOS | `v0.2.0-tatar.0`, built on kuberoot v0.2.0 — ships Kubernetes 1.37 |
 
 **v1.31.0 → v1.37.1: what changed for `ayda`**
 
@@ -143,6 +158,11 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
 
 **v1.37.1 → v1.37.2:** no kubectl verb or `--help` text changed, so the
 dictionary needed no update.
+
+**v1.37.2 → v1.37.3:** the verb set is the same. The default of
+`kubectl proxy --reject-paths` now also rejects the node proxy `run` path
+(`^/api/.*/nodes/.*/proxy/run`); `ayda proxy` passes through to kubectl
+unchanged, so the dictionary needed no update.
 
 ---
 

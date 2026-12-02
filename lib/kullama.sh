@@ -24,7 +24,7 @@ kullama_get() {
   sed -n "s|^ *${KULLAMA_PREFIX}${key}: *||p" "$(kullama_file)" | sed 's/^"//; s/"$//' | head -1
 }
 
-# kullama_version — савыт версиясе, тамга рәвешендә (v1.37.2-tatar.1).
+# kullama_version — савыт версиясе, тамга рәвешендә (v1.37.3-tatar.1).
 kullama_version() {
   local v
   v="$(sed -n 's/^  version: *//p' "$(kullama_file)" | sed 's/^"//; s/"$//' | head -1)"
