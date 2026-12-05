@@ -10,6 +10,10 @@ jobs:
   go:
     permissions: {contents: read}
     uses: tym83/agent-proof/.github/workflows/go.yml@5583b0ebf2e1b241ada54df3623ebbbe07bc5b05 # v0.3.0
+    with:
+      # Lint only the lines a pull request changes while the existing code
+      # is brought in line with the agent-proof config.
+      lint-new-only: true
   verdict:
     name: agent-proof
     needs: [go]
