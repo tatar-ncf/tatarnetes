@@ -1,0 +1,20 @@
+# agent-proof gate. This file is a gate file: changing it needs owner approval.
+name: agent-proof
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions: {}
+jobs:
+  go:
+    permissions: {contents: read}
+    uses: tym83/agent-proof/.github/workflows/go.yml@5583b0ebf2e1b241ada54df3623ebbbe07bc5b05 # v0.3.0
+  verdict:
+    name: agent-proof
+    needs: [go]
+    if: ${{ always() }}
+    permissions: {contents: read, pull-requests: read, actions: read}
+    uses: tym83/agent-proof/.github/workflows/acceptance.yml@5583b0ebf2e1b241ada54df3623ebbbe07bc5b05 # v0.3.0
+    with:
+      go-tests: agent-proof-go-tests

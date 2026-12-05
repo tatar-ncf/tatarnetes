@@ -1,0 +1,11 @@
+# agent-proof policy. CI reads it from the base commit of each pull request,
+# so a change to this file takes effect only after it is merged.
+apiVersion: agent-proof.dev/v1alpha1
+kind: Project
+enforcement: advisory # findings are reported, never fail the verdict
+languages: [go, shell]
+approvers: [90071493] # numeric GitHub user IDs
+verify:
+  command: go test ./...
+limits:
+  prChangedLines: 400
