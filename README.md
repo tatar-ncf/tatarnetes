@@ -95,6 +95,8 @@ ayda аңлат бүлүче                 # scheduler — гомуми төш
 
 ### Сабантуй — урнаштырулар чабышы
 
+<img src="docs/media/sabantuy.gif" width="720" alt="ayda сабантуй: a race of three deployments" />
+
 `ayda сабантуй web api search` бу урнаштыруларны бер үк вакытта яңадан җибәрә
 (`kubectl rollout restart`) һәм кемнең яңа кузаклары тизрәк `Ready` булганын
 күрсәтә: терминалда атлар чаба, җиңүчегә тәкә бирелә. Таблица һәркемнең
@@ -116,6 +118,8 @@ ayda сабантуй web api --соңгы             # яңадан җибәр
   (мәсәлән, `ImagePullBackOff`), чыгу коды — `1`.
 
 ### Ел — кластерның ел йомгаклары
+
+<img src="docs/media/year.png" width="720" alt="ayda ел: the year in review" />
 
 `ayda ел` (яки `ayda ел 2026`) бары укый: иң өлкән төен, мәйдан һәм кузак,
 яңадан кабызылу рекордсмены, иң тынгысыз урнаштыру, елда төзелгән объектлар
@@ -316,6 +320,8 @@ prints the glossary entry only, without a cluster. `ayda аңлат` lists all t
 
 ### `сабантуй` — a race of deployments
 
+<img src="docs/media/sabantuy.gif" width="720" alt="ayda сабантуй: a race of three deployments" />
+
 `ayda сабантуй web api search` (also `sabantuy`, `race`) restarts these
 deployments together with `kubectl rollout restart` and shows whose new pods
 are all `Ready` first. Horses run across the terminal, and the winner gets the
@@ -338,6 +344,8 @@ ayda сабантуй web api --last           # restarts nothing: measures the 
   reason (`ImagePullBackOff`, for example), and the exit code is `1`.
 
 ### `ел` — the cluster's year in review
+
+<img src="docs/media/year.png" width="720" alt="ayda ел: the year in review" />
 
 `ayda ел` (or `ayda year 2026`) only reads: the oldest node, namespace and
 running pod, the restart record, the most restless deployment, the objects
