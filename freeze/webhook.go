@@ -1,7 +1,7 @@
 // Package freeze is a change freeze for holidays: an admission webhook that
 // denies changes in the namespaces that ask for it on the verified holidays
-// of data/holidays.tt (Uraza, Qorban, Sabantuy), in Tatar and English from
-// the project's own catalog.
+// of data/holidays.tt (Uraza, Qorban, Sabantuy) and, when asked to, on the New
+// Year days, in Tatar and English from the project's own catalog.
 package freeze
 
 import (
@@ -38,6 +38,8 @@ type Freeze struct {
 	// Mode "warn" turns every namespace's freeze into warnings: a dry run
 	// of the freeze for the whole cluster.
 	Mode string
+	// NewYear freezes December 31 to January 8 too, every year.
+	NewYear bool
 	// ExemptUsers and ExemptGroups are never frozen: the cluster's own
 	// controllers must keep pods, endpoints and leases going on a holiday.
 	// A trailing "*" matches a prefix.
@@ -104,13 +106,17 @@ func (f *Freeze) Decide(req *Request, mode string) *Response {
 		return allow
 	}
 	now := f.Now()
-	key, holiday := f.Calendar.On(now, f.Location)
+	key, holiday := f.holiday(now)
 	if !holiday {
 		// A year without verified dates freezes nothing; say so rather than
 		// let the namespace believe its holidays are covered.
 		if !f.Calendar.Verified(now, f.Location) {
 			year := now.In(f.Location).Year()
-			allow.Warnings = []string{f.Catalog.Both("freeze.unverified", func(string) []any { return []any{year} })}
+			msg := "freeze.unverified"
+			if f.NewYear {
+				msg = "freeze.unverified.newyear"
+			}
+			allow.Warnings = []string{f.Catalog.Both(msg, func(string) []any { return []any{year} })}
 		}
 		return allow
 	}
@@ -131,11 +137,27 @@ func (f *Freeze) Decide(req *Request, mode string) *Response {
 		return allow
 	}
 	log.Printf("deny: %s %s %s/%s by %s", req.Operation, what, req.Namespace, req.Name, req.UserInfo.Username)
+	denied := "freeze.denied"
+	if key == NewYear {
+		denied = "freeze.denied.newyear"
+	}
 	return &Response{UID: req.UID, Allowed: false, Result: &Status{
 		Code:    http.StatusForbidden,
 		Reason:  "Forbidden",
-		Message: f.Catalog.Both("freeze.denied", func(l string) []any { return []any{day(l), req.Namespace, BreakGlassAnnotation} }),
+		Message: f.Catalog.Both(denied, func(l string) []any { return []any{day(l), req.Namespace, BreakGlassAnnotation} }),
 	}}
+}
+
+// holiday is the festival of the day of t, if changes are frozen on it: a
+// verified date first, then the New Year when the freeze covers it.
+func (f *Freeze) holiday(t time.Time) (key string, ok bool) {
+	if key, ok = f.Calendar.On(t, f.Location); ok {
+		return key, ok
+	}
+	if f.NewYear && IsNewYear(t, f.Location) {
+		return NewYear, true
+	}
+	return "", false
 }
 
 func isScale(req *Request) bool {

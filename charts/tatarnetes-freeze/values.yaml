@@ -31,6 +31,12 @@ skipResources:
 # only), e.g. next year's dates before a new image is out.
 holidays: ""
 
+# Кыш Бабай белән Кар Кызы: Яңа ел көннәрендә дә тыю. The New Year freeze:
+# December 31 to January 8 of every year, in timezone, on top of the verified
+# holidays. Off unless enabled.
+newYear:
+  enabled: false
+
 # Pretend the date is this YYYY-MM-DD (in timezone): for testing the freeze
 # on a holiday that is not today. Leave empty in a real cluster.
 today: ""

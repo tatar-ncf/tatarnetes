@@ -110,6 +110,10 @@ jobs:
           helm template t charts/tatarnetes-freeze -n freeze > /tmp/plain.yaml
           helm template t charts/tatarnetes-freeze -n freeze --set certManager.enabled=true \
             --set holidays='2027-03-10 festival.uraza' > /tmp/cm.yaml
+          # Яңа ел тыюы — теләк буенча гына / the New Year freeze is opt-in
+          ! grep -q -- --new-year /tmp/plain.yaml
+          helm template t charts/tatarnetes-freeze --set newYear.enabled=true | grep -q -- '- --new-year'
+          helm template t charts/tatarnetes-freeze --set newYear=null >/dev/null
           grep -q 'path: /validate/enforce' /tmp/plain.yaml && grep -q 'path: /validate/warn' /tmp/plain.yaml
           grep -q 'cert-manager.io/inject-ca-from: freeze/t' /tmp/cm.yaml
           grep -q 'resources: \[deployments/scale, statefulsets/scale, replicasets/scale\]' /tmp/plain.yaml
