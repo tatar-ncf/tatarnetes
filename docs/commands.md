@@ -103,6 +103,8 @@ ayda аңлат бүлүче                 # гомуми төшенчә (sche
 | `ayda сүзлек` | бу сүзлек / this dictionary |
 | `ayda аңлат [төшенчә]` | татарча explain / Tatar explain |
 | `ayda куллама` / `kullama` / `dish` | чыгарылыш савыты: кисәкләр версиясе ([kullama/](../kullama/README.md)) / the release as one dish: component versions |
+| `ayda сабантуй <урнаштыру>…` / `sabantuy` / `race` | урнаштырулар чабышы: кемнең кузаклары тизрәк `Ready`; `--соңгы` — яңадан җибәрмичә / a race of deployments to `Ready`; `--last` restarts nothing |
+| `ayda ел [2026]` / `year` | кластерның ел йомгаклары, бары укый / the cluster's year in review, read-only |
 | `ayda версия` | версия / version |
 | `ayda тукай` | Тукайдан бер шигырь / a Tukay verse |
 | `ayda чәй` | чәй тәнәфесе графигы / tea schedule |

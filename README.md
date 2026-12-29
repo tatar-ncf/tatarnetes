@@ -72,6 +72,8 @@ ayda ярдәм                      # ярдәм
 ayda сүзлек                     # тулы сүзлек
 ayda тукай                      # Тукайдан бер шигырь
 ayda чәй                        # чәй тәнәфесе графигы
+ayda сабантуй web api           # урнаштырулар чабышы: кем тизрәк Ready
+ayda ел                         # кластерның ел йомгаклары
 ```
 
 Гадәти `kubectl` синтаксисы да кабул ителә: `ayda get pods`.
@@ -90,6 +92,37 @@ ayda аңлат бүлүче                 # scheduler — гомуми төш
 ```
 
 > **v3.0.0:** элек `аңлат` = `describe` иде; хәзер тасвирлау өчен `сөйлә`.
+
+### Сабантуй — урнаштырулар чабышы
+
+`ayda сабантуй web api search` бу урнаштыруларны бер үк вакытта яңадан җибәрә
+(`kubectl rollout restart`) һәм кемнең яңа кузаклары тизрәк `Ready` булганын
+күрсәтә: терминалда атлар чаба, җиңүчегә тәкә бирелә. Таблица һәркемнең
+вакыты кайда үткәнен дә әйтә: чират (кузак төзелгәнче), бүлү (төен
+табылганчы), җибәрү (образ төшеп, савыт эшли башлаганчы), әзерлек (`Ready`
+булганчы). Вакытлар — API-сервер билгеләреннән, төгәллеге бер секунд.
+
+```bash
+ayda сабантуй web api -n shop             # раслау сорый, аннары яңадан җибәрә
+ayda сабантуй -l team=checkout --әйе      # селектор буенча; скрипт өчен раслаусыз
+ayda сабантуй web api --соңгы             # яңадан җибәрми: соңгы җәюне үлчи
+```
+
+- Урнаштыруларны бары исемнәре яки селектор белән алып була; башта исемлек
+  күрсәтелә һәм раслау сорала. Терминал булмаса, `--әйе` (`--yes`) мәҗбүри.
+- `--соңгы` (`--last`) ReplicaSet'лардан, `Progressing` шартыннан һәм
+  вакыйгалардан укый, кластерда бернәрсә дә үзгәртми.
+- `--timeout=5m` узгач, финишка җитмәгәннәр таблицада сәбәбе белән кала
+  (мәсәлән, `ImagePullBackOff`), чыгу коды — `1`.
+
+### Ел — кластерның ел йомгаклары
+
+`ayda ел` (яки `ayda ел 2026`) бары укый: иң өлкән төен, мәйдан һәм кузак,
+яңадан кабызылу рекордсмены, иң тынгысыз урнаштыру, елда төзелгән объектлар
+(төрләре һәм айлары буенча), иң еш образлар. Бетерелгән объектларны API
+хәтерләми, шуңа алар санга керми, һәм бу хисапта әйтелә. Серләр һәм
+көйләмәләр сорап алынмый. Рөхсәт җитмәсә, `ayda` үз мәйданың белән чикләнә
+һәм нәрсәне күрә алмаганын яза; `-n <мәйдан>` — бер мәйдан гына.
 
 ### Tab-тулыландыру (bash, zsh)
 
@@ -125,7 +158,8 @@ ln -s "$(dirname "$(readlink ~/.krew/bin/kubectl-ayda)")/kubectl_complete-ayda" 
 - **Хата тәрҗемәсе** — kubectl хатасы (NotFound, Forbidden, timeout…) татарча киңәш белән.
 - **Хуҗалыкчыллык** — артык реплика (`--replicas=50`) соралса: «Акчаны әрәм итмә!».
 - **Кунакчыллык** — яңа контекстка (төбәк) беренче тапкыр кергәндә каршы ала.
-- **Календарь** — җомга, Нәүрүз, Сабантуй, байрам көннәрендә бәйрәм баннеры.
+- **Календарь** — җомга, Нәүрүз, Сабантуй, байрам көннәрендә бәйрәм баннеры;
+  31 декабрьдән 8 гыйнварга кадәр — Кыш Бабай белән Кар Кызы.
 - **krew плагины** — `kubectl ayda ...` (кара [plugins/ayda.yaml](plugins/ayda.yaml)).
 
 ### Көйләмәләр (environment)
@@ -198,6 +232,11 @@ kubectl annotate deploy web tatar-ncf.github.io/break-glass="INC-42: түләү�
   операторы, төеннәр, `events`, `leases` тыелмый; вебхук эшләмәсә, үзгәрешләр
   уза (`failurePolicy: Ignore`).
 - Сертификат — Helm ясый яки cert-manager (`--set certManager.enabled=true`).
+- Яңа ел тыюы — аерым көйләмә: `--set newYear.enabled=true` белән вебхук ел
+  саен 31 декабрьдән 8 гыйнварга кадәр (ул көн дә керә) тамгаланган
+  мәйданнарны туңдыра: Кыш Бабай белән Кар Кызы кунакта. Көйләмәсе булмаса,
+  элеккечә эшли. Бу көннәр Ураза, Корбан һәм Сабантуй даталарын раслау булып
+  саналмый.
 - Бәйрәм булмаган көнне сынап карау өчен `--set today=2026-06-20` — бүген
   Сабан туе дип исәпли; `tests/e2e-freeze.sh` kind кластерында шулай эшли.
 
@@ -275,6 +314,39 @@ prints the glossary entry only, without a cluster. `ayda аңлат` lists all t
 
 > **v3.0.0:** `аңлат` used to mean `describe`; use `сөйлә` for that now.
 
+### `сабантуй` — a race of deployments
+
+`ayda сабантуй web api search` (also `sabantuy`, `race`) restarts these
+deployments together with `kubectl rollout restart` and shows whose new pods
+are all `Ready` first. Horses run across the terminal, and the winner gets the
+ram, as at Sabantuy. The table also shows where each one's time went: queue
+(until the pod is created), schedule (until it gets a node), start (image
+pulled, containers running) and readiness (until `Ready`). The times come from
+the API server's timestamps, so they are whole seconds.
+
+```bash
+ayda сабантуй web api -n shop          # asks for confirmation, then restarts
+ayda сабантуй -l team=checkout --yes   # by selector; no question, for scripts
+ayda сабантуй web api --last           # restarts nothing: measures the last rollout
+```
+
+- Deployments race only when you name them or give a selector. The list is
+  shown and confirmed first; without a terminal, `--yes` is required.
+- `--last` reads ReplicaSets, the `Progressing` condition and events, and
+  changes nothing in the cluster.
+- After `--timeout=5m` those who have not finished stay in the table with the
+  reason (`ImagePullBackOff`, for example), and the exit code is `1`.
+
+### `ел` — the cluster's year in review
+
+`ayda ел` (or `ayda year 2026`) only reads: the oldest node, namespace and
+running pod, the restart record, the most restless deployment, the objects
+created that year by kind and by month, and the most used images. The API does
+not remember deleted objects, so they are not counted, and the report says so.
+Secrets and configmaps are never requested. Without cluster-wide rights `ayda`
+falls back to your namespace and names what it could not see; `-n <namespace>`
+limits it to one.
+
 ### Tab completion (bash, zsh)
 
 `ayda күр<Tab>` → `күрсәт`, then resource kinds, then resource names from the
@@ -342,6 +414,12 @@ kubectl annotate deploy web tatar-ncf.github.io/break-glass="INC-42: payments do
 - The serving certificate comes from the chart, kept across upgrades, or from
   cert-manager (`--set certManager.enabled=true`). Next year's dates can be
   given with `--set-file holidays=...` before a new image is out.
+- The New Year freeze is a setting of its own: with
+  `--set newYear.enabled=true` the webhook also freezes the labelled
+  namespaces from December 31 through January 8 of every year, while Kysh
+  Babay and Kar Kyzy, the Tatar Father Frost and Snow Maiden, are visiting.
+  Without it nothing changes. These days never count as verified dates for
+  Uraza, Qorban and Sabantuy.
 - To try the freeze on a day that is not a holiday, `--set today=2026-06-20`
   pretends the date is Sabantuy; `tests/e2e-freeze.sh` does this on kind.
 

@@ -35,7 +35,7 @@
    Бу — `ayda`'ның үз версиясе (`bin/ayda`, `AYDA_VERSION`, semver): яңа
    мөмкинлек MINOR'ны, төзәтмә PATCH'ны арттыра. Релиз тамгасы
    `kullama/recipe.yaml`да; `ayda версия` һәм `ayda ярдәм` икесен дә һәм
-   Kubernetes версиясен күрсәтә (мәс. `v1.37.3-tatar.1`, `ayda 3.1.0`).
+   Kubernetes версиясен күрсәтә (мәс. `v1.38.0-tatar.0`, `ayda 3.2.0`).
 
 ### Каналлар
 
@@ -65,11 +65,11 @@
 
 | | |
 |---|---|
-| Апстрим | Kubernetes **v1.37.3** (`.upstream-version`) |
-| Киләсе тег | `v1.37.3-tatar.1` (stable: 1.37 минорының патч-яңартуы; `v1.37.1-tatar.0` — edge иде) |
-| `ayda` | 3.1.0 |
-| Тикшерелгән kubectl | v1.37.3 (чын бинар белән сыналды: фигыльләр v1.37.2 белән бер үк, `--help`'та `proxy` гына үзгәрде) |
-| Kubernetes кластеры | kubectl рәсми рәвештә apiserver'дан бер минорга кадәр аерыла ала: 1.36, 1.37, 1.38 |
+| Апстрим | Kubernetes **v1.38.0** (`.upstream-version`) |
+| Киләсе тег | `v1.38.0-tatar.0` (edge: 1.38 минорының беренче татарлаштыруы; алдагысы — `v1.37.3-tatar.1`) |
+| `ayda` | 3.2.0 |
+| Тикшерелгән kubectl | v1.38.0 (чын бинар белән сыналды: фигыльләр һәм аларның эчке әмерләре v1.37.3 белән бер үк; `--help`'та `explain` һәм `top pod` кына үзгәрде) |
+| Kubernetes кластеры | kubectl рәсми рәвештә apiserver'дан бер минорга кадәр аерыла ала: 1.37, 1.38, 1.39 |
 | TatarOS | `v0.2.0-tatar.0`, kuberoot v0.2.0 нигезендә — эчендә Kubernetes 1.37 |
 
 **v1.31.0 → v1.37.1: `ayda` өчен нәрсә үзгәрде**
@@ -90,6 +90,18 @@
 килешү буенча хәзер төен прокси аша `run` юлын да кире кага
 (`^/api/.*/nodes/.*/proxy/run`). `ayda proxy` kubectl'га үзгәрешсез
 үткәрелә, сүзлеккә тияргә кирәк булмады.
+
+**v1.37.3 → v1.38.0:** 109 `--help` бите чагыштырылды, фигыльләр шул ук,
+сүзлеккә тияргә кирәк булмады. `ayda` аша үткәрелә торганнардан:
+
+- `kubectl explain --output=plaintext-openapiv2` искергән дип игълан ителде,
+  һәм `explain` хәзер `/openapi/v2`гә күчми; `ayda аңлат` гадәти форматны
+  куллана, аңа тәэсире юк.
+- `KUBECTL_REMOTE_COMMAND_WEBSOCKETS` һәм `KUBECTL_PORT_FORWARD_WEBSOCKETS`
+  үзгәрешлеләре бетерелде: `кер`, `порт` һәм `cp` һәрвакыт WebSocket аша бара.
+- `kuberc` тотрыклы булды.
+
+v1.37.4 (issue #23) аерым чыгарылмый: аны v1.38.0 алыштыра.
 
 ## English
 
@@ -116,7 +128,7 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
    version (`AYDA_VERSION` in `bin/ayda`): a new feature bumps MINOR, a fix
    bumps PATCH. The release tag lives in `kullama/recipe.yaml`; `ayda версия`
    and `ayda ярдәм` print both, plus the Kubernetes version (for example
-   `v1.37.3-tatar.1`, `ayda 3.1.0`).
+   `v1.38.0-tatar.0`, `ayda 3.2.0`).
 
 ### Channels
 
@@ -139,11 +151,11 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
 
 | | |
 |---|---|
-| Upstream | Kubernetes **v1.37.3** (`.upstream-version`) |
-| Next tag | `v1.37.3-tatar.1` (stable: patch update of the 1.37 minor; `v1.37.1-tatar.0` was the edge cut) |
-| `ayda` | 3.1.0 |
-| Verified kubectl | v1.37.3 (checked against the real binary: verb set identical to v1.37.2; only `proxy --help` changed) |
-| Clusters | kubectl's official skew is one minor either way: 1.36, 1.37, 1.38 |
+| Upstream | Kubernetes **v1.38.0** (`.upstream-version`) |
+| Next tag | `v1.38.0-tatar.0` (edge: the first Tatarisation of the 1.38 minor; the previous one was `v1.37.3-tatar.1`) |
+| `ayda` | 3.2.0 |
+| Verified kubectl | v1.38.0 (checked against the real binary: verbs and subcommands identical to v1.37.3; only the `explain` and `top pod` help changed) |
+| Clusters | kubectl's official skew is one minor either way: 1.37, 1.38, 1.39 |
 | TatarOS | `v0.2.0-tatar.0`, built on kuberoot v0.2.0 — ships Kubernetes 1.37 |
 
 **v1.31.0 → v1.37.1: what changed for `ayda`**
@@ -163,6 +175,19 @@ dictionary needed no update.
 `kubectl proxy --reject-paths` now also rejects the node proxy `run` path
 (`^/api/.*/nodes/.*/proxy/run`); `ayda proxy` passes through to kubectl
 unchanged, so the dictionary needed no update.
+
+**v1.37.3 → v1.38.0:** all 109 `--help` pages were compared; the verb set is
+the same, so the dictionary needed no update. Of what `ayda` passes through:
+
+- `kubectl explain --output=plaintext-openapiv2` is deprecated, and `explain`
+  no longer falls back to `/openapi/v2`; `ayda аңлат` uses the default format
+  and is not affected.
+- The `KUBECTL_REMOTE_COMMAND_WEBSOCKETS` and
+  `KUBECTL_PORT_FORWARD_WEBSOCKETS` variables are gone: `exec`, `port-forward`
+  and `cp` always use WebSockets, with SPDY as the fallback.
+- `kuberc` is stable.
+
+v1.37.4 (issue #23) gets no release of its own: v1.38.0 supersedes it.
 
 ---
 
