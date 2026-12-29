@@ -14,7 +14,7 @@ kind: Plugin
 metadata:
   name: ayda
 spec:
-  version: v1.37.3-tatar.1
+  version: v1.38.0-tatar.0
   homepage: https://github.com/tatar-ncf/tatarnetes
   shortDescription: Tatar-native kubectl (Татарнетес — милли kubectl)
   description: |
@@ -34,8 +34,8 @@ spec:
           - key: os
             operator: In
             values: [darwin, linux]
-      uri: https://github.com/tatar-ncf/tatarnetes/releases/download/v1.37.3-tatar.1/tatarnetes-v1.37.3-tatar.1.tar.gz
-      sha256: "f444e711dff02ffb4fbaa2cb4053bb3f029a15c359240cfefe839004499def5c"
+      uri: https://github.com/tatar-ncf/tatarnetes/releases/download/v1.38.0-tatar.0/tatarnetes-v1.38.0-tatar.0.tar.gz
+      sha256: "b1c674f8c18ee4ad7f15da71666f911c054a8a166c14eb95beba74252c17355a"
       bin: bin/kubectl-ayda
       files:
         - from: "*"
