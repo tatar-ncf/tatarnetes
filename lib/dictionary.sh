@@ -29,8 +29,8 @@ translate_verb() {
     аңлатып-бир|аңлат-миңа)                          echo explain ;;
     асыллар|ресурслар)                              echo api-resources ;;
     төркем-хәбәре|кластер-хәбәре)                   echo cluster-info ;;
-    # --- инглизчә kubectl фигыльләре (passthrough), kubectl v1.37 буенча ---
-    # kubectl v1.37 top-level commands (checked against the real binary).
+    # --- инглизчә kubectl фигыльләре (passthrough), kubectl v1.38 буенча ---
+    # kubectl v1.38 top-level commands (checked against the real binary).
     get|describe|create|apply|delete|logs|exec|scale|autoscale|edit|rollout|\
     expose|run|port-forward|config|label|annotate|patch|top|wait|explain|\
     api-resources|api-versions|cluster-info|set|cordon|uncordon|drain|taint|\
@@ -233,7 +233,7 @@ ayda_complete() {
 
   if [ "$n" -eq 0 ]; then
     # shellcheck disable=SC2046
-    complete_words "$cur" $(dict_verbs) аңлат куллама ярдәм сүзлек версия шигырь мәкаль чәй сәлам
+    complete_words "$cur" $(dict_verbs) аңлат куллама сабантуй ел ярдәм сүзлек версия шигырь мәкаль чәй сәлам
     [ "${AYDA_BACKEND:-kubectl}" = skctl ] && complete_words "$cur" күчер
     return 0
   fi
@@ -242,6 +242,11 @@ ayda_complete() {
   if [ "$verb" = аңлат ]; then
     # shellcheck disable=SC2046
     [ "$n" -eq 1 ] && complete_words "$cur" $(_glossary_keys)
+    return 0
+  fi
+  if [ "$(complete_to_cyrl "${COMP_POS[0]}" сабантуй)" = сабантуй ]; then
+    # shellcheck disable=SC2046
+    complete_raw "$cur" $(ayda_names deploy)      # катнашучылар берничә / any number of racers
     return 0
   fi
   kverb="$(resolve_verb "${COMP_POS[0]}")"     # латин/гарәп керемне үзе таный
