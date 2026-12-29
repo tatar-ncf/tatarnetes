@@ -64,8 +64,10 @@ func main() {
 	if *today != "" {
 		log.Printf("pretending today is %s", *today)
 	}
-	f := &freeze.Freeze{Calendar: cal, Catalog: cat, Location: loc, Now: now, Mode: *mode, NewYear: *newYear,
-		ExemptUsers: list(*exemptUsers), ExemptGroups: list(*exemptGroups), SkipResources: list(*skip)}
+	f := &freeze.Freeze{
+		Calendar: cal, Catalog: cat, Location: loc, Now: now, Mode: *mode, NewYear: *newYear,
+		ExemptUsers: list(*exemptUsers), ExemptGroups: list(*exemptGroups), SkipResources: list(*skip),
+	}
 	if parents, err := freeze.NewInCluster(); err == nil {
 		f.Parents = parents
 	} else {
@@ -87,8 +89,10 @@ func main() {
 	mux.Handle("/validate/", f)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok\n")) })
 	certs := &reloader{cert: *certFile, key: *keyFile}
-	srv := &http.Server{Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second,
-		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: certs.get}}
+	srv := &http.Server{
+		Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second,
+		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: certs.get},
+	}
 	log.Fatal(srv.ListenAndServeTLS("", ""))
 }
 
