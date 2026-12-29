@@ -325,7 +325,7 @@ prints the glossary entry only, without a cluster. `ayda аңлат` lists all t
 `ayda сабантуй web api search` (also `sabantuy`, `race`) restarts these
 deployments together with `kubectl rollout restart` and shows whose new pods
 are all `Ready` first. Horses run across the terminal, and the winner gets the
-ram, as at Sabantuy. The table also shows where each one's time went: queue
+ram, the prize of the wrestling at Sabantuy. The table also shows where each one's time went: queue
 (until the pod is created), schedule (until it gets a node), start (image
 pulled, containers running) and readiness (until `Ready`). The times come from
 the API server's timestamps, so they are whole seconds.

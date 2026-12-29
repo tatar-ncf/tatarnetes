@@ -1,11 +1,12 @@
 # shellcheck shell=bash
 # sabantuy.sh — «ayda сабантуй»: урнаштырулар чабышы / a race of deployments.
 #
-# Сабантуйда атлар чаба, җиңүчегә тәкә бирелә. Монда мәйданга урнаштырулар
+# Сабантуйда атлар чаба, көрәштә җиңүчегә тәкә бирелә. Монда мәйданга урнаштырулар
 # чыга: кайсысының яңа кузаклары тизрәк Ready була. Файдасы — җибәрү вакытын
 # үлчәү: вакыт кайда үтә — чиратта, төен табуда, образ төшерүдәме, әллә
 # әзерлек тикшерүендәме.
-# Horses race at Sabantuy and the winner gets a ram. Here deployments race:
+# At Sabantuy horses race, and the wrestling champion gets a ram. Here deployments
+# race, and the fastest gets the ram:
 # whose new pods are all Ready first. The point is measuring startup time and
 # where it goes: waiting for a turn, scheduling, pulling and starting, or the
 # readiness probe.
