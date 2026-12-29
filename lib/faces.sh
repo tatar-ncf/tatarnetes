@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # faces.sh — Түбәтәйле татар йөзләре / Tatar faces in a tюбетейка (skullcap).
 # Өч халәт: шат (уңыш), ачулы (хата), чәй (тәнәфес).
-# Three moods: happy (success), angry (error), tea (break).
+# Three moods: happy (success), angry (error), tea (break). And a guest,
+# newyear: Кыш Бабай with Кар Кызы beside him.
 #
 # Йөз ике баганадан җыела: йөз үзе (тигез киңлектәге блок) һәм ян язмалар
 # (түбәтәй исеме, чәй чынаягы). Язулар t() аша — AYDA_LANG/AYDA_ALIF буенча.
@@ -24,6 +25,18 @@ tat_width() {
 # Йөз сурәте (кисәлмәгән) / raw face art, one mood.
 _tat_face_art() {
   local top band brim chin
+  if [ "$1" = newyear ]; then
+    printf '%s\n' '               ✽' \
+                  "           .-'✽ ✽'-." \
+                  '     (▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒)' \
+                  '     |    ^         ^    |' \
+                  '     |  ▒▒▒▒▒( ● )▒▒▒▒▒  |' \
+                  '     |▒▒▒▒▒▒▒ ‿‿‿ ▒▒▒▒▒▒▒|' \
+                  '      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒' \
+                  '         ▒▒▒▒▒▒▒▒▒▒▒▒▒' \
+                  '             ▒▒▒▒▒'
+    return 0
+  fi
   top='        .:*~*:._.:*~*:.'
   band="      .'   ◆◇◆◇◆◇◆◇◆   '."
   brim="     /___________________\\"
@@ -66,6 +79,15 @@ EOF
 
 # Ян багана: йөз юллары белән бер рәттә / aside column, row-aligned with the face.
 _tat_face_aside() {
+  if [ "$1" = newyear ]; then
+    printf '\n%s\n\n%s\n%s\n%s\n%s\n%s\n' "   $(t face.kyshbabay)" \
+      '        .✽◇✽◇✽.' \
+      "       /       \\" \
+      "      (  ^ ‿ ^  )   $(t face.karkyzy)" \
+      '     ¦¦\_______/¦¦' \
+      '     ¦¦ /◇ ◇ ◇\ ¦¦'
+    return 0
+  fi
   printf '\n%s\n' "   $(t face.skullcap)"
   [ "$1" = tea ] || return 0
   printf '\n%s\n%s\n%s\n%s\n%s\n%s\n' \

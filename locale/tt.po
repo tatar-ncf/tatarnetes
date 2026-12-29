@@ -328,3 +328,270 @@ msgstr "Бер кисәкне алмаштыру яки кире кайтару 
 
 msgid "kullama.missing"
 msgstr "Куллама файлы табылмады: %s"
+
+# --- Яңа ел: Кыш Бабай белән Кар Кызы ---
+msgid "face.kyshbabay"
+msgstr "Кыш Бабай"
+
+msgid "face.karkyzy"
+msgstr "Кар Кызы"
+
+msgid "festival.newyear"
+msgstr "Яңа ел белән! Кыш Бабай белән Кар Кызы кластерга кунакка килде. 🎄"
+
+msgid "holiday.newyear"
+msgstr "Яңа ел"
+
+msgid "freeze.denied.newyear"
+msgstr "%s: Кыш Бабай белән Кар Кызы «%s» мәйданын 8 гыйнварга кадәр туңдырды, үзгәрешләр тыела. Ашыгыч булса, объектка «%s» искәрмәсен куй (сәбәбе белән)."
+
+msgid "freeze.unverified.newyear"
+msgstr "%d елның бәйрәм көннәре әле расланмаган: алар data/holidays.tt файлына кертелгәнче, үзгәрешләрне тыю бу елда Яңа ел көннәрендә генә эшли."
+
+# --- «ayda сабантуй» — урнаштырулар чабышы ---
+msgid "sabantuy.title"
+msgstr "Сабантуй: «%s» мәйданында чабыш"
+
+msgid "sabantuy.where"
+msgstr "Контекст: %s · мәйдан: %s"
+
+msgid "sabantuy.will_restart"
+msgstr "Бу урнаштырулар яңадан җибәреләчәк (kubectl rollout restart), кузаклары яңаларына алмаштырылачак:"
+
+msgid "sabantuy.replicas"
+msgstr "%s реплика"
+
+msgid "sabantuy.confirm"
+msgstr "Чабышны башлыйбызмы? [әйе/юк]"
+
+msgid "sabantuy.cancelled"
+msgstr "Чабыш булмады — кластерга кагылмадык."
+
+msgid "sabantuy.need_yes"
+msgstr "Терминал юк, раслау сорап булмый. Скриптта --әйе (--yes) өстә яки --соңгы (--last) белән яңадан җибәрмичә үлчә."
+
+msgid "sabantuy.usage"
+msgstr "Әмер рәвеше: ayda сабантуй <урнаштыру>… | -l <селектор>  [-n <мәйдан>] [--соңгы] [--әйе] [--timeout=5m]"
+
+msgid "sabantuy.nobody"
+msgstr "Катнашучы юк: урнаштыру исемнәрен яз яки -l <селектор> бир."
+
+msgid "sabantuy.names_or_selector"
+msgstr "Йә исемнәр, йә селектор: икесе бергә булмый."
+
+msgid "sabantuy.none_match"
+msgstr "«%s» селекторына туры килгән урнаштыру юк."
+
+msgid "sabantuy.only_deploy"
+msgstr "«%s»: сабантуйда урнаштырулар (deployment) гына катнаша."
+
+msgid "sabantuy.bad_flag"
+msgstr "Билгесез флаг: «%s»."
+
+msgid "sabantuy.bad_timeout"
+msgstr "Вакыт чиге аңлашылмый: «%s». Мәсәлән: 90s, 5m, 1h."
+
+msgid "sabantuy.no_value"
+msgstr "«%s» флагына кыйммәт кирәк."
+
+msgid "sabantuy.zero"
+msgstr "«%s»: 0 реплика — мәйданга чыгарырлык кузагы юк."
+
+msgid "sabantuy.paused"
+msgstr "«%s» туктатып торылган (paused), аны яңадан җибәреп булмый."
+
+msgid "sabantuy.untouched"
+msgstr "Чабыш башланмады, бернәрсә дә яңадан җибәрелмәде."
+
+msgid "sabantuy.go"
+msgstr "Киттеләр!"
+
+msgid "sabantuy.sec"
+msgstr "сек"
+
+msgid "sabantuy.finished"
+msgstr "%s финишка җитте: %s сек"
+
+msgid "sabantuy.dropped"
+msgstr "%s чабыштан төшеп калды"
+
+msgid "sabantuy.interrupted"
+msgstr "Күзәтү туктатылды, ләкин җибәрелгән урнаштырулар яңаруын дәвам итә."
+
+msgid "sabantuy.lost"
+msgstr "Кластер җавап бирми — күзәтү туктатылды. Җибәрелгән урнаштырулар яңаруын дәвам итә."
+
+msgid "sabantuy.nobody_started"
+msgstr "Стартка беркем дә чыкмады."
+
+msgid "sabantuy.col.place"
+msgstr "урын"
+
+msgid "sabantuy.col.name"
+msgstr "урнаштыру"
+
+msgid "sabantuy.col.pods"
+msgstr "кузак"
+
+msgid "sabantuy.col.total"
+msgstr "барысы"
+
+msgid "sabantuy.col.queue"
+msgstr "чират"
+
+msgid "sabantuy.col.sched"
+msgstr "бүлү"
+
+msgid "sabantuy.col.start"
+msgstr "җибәрү"
+
+msgid "sabantuy.col.ready"
+msgstr "әзерлек"
+
+msgid "sabantuy.legend"
+msgstr "Вакыт — секундларда, API-сервер билгеләре буенча; өлешләр иң соңгы әзер булган кузакныкы."
+
+msgid "sabantuy.legend.parts"
+msgstr "чират: кузак төзелгәнче · бүлү: төен табылганчы · җибәрү: савыт эшли башлаганчы · әзерлек: Ready булганчы"
+
+msgid "sabantuy.legend.condition"
+msgstr "* җәюдән соң кузаклар алмашынган: вакыт урнаштыруның Progressing шартыннан алынды, өлешләре билгесез."
+
+msgid "sabantuy.legend.last"
+msgstr "Соңгы җәюләр буенча: бернәрсә дә яңадан җибәрелмәде. Җәюләрнең вакыты да, шартлары да төрле булырга мөмкин."
+
+msgid "sabantuy.dnf.timeout"
+msgstr "финишка җитмәде: %s секундта барлык кузаклар да Ready булмады"
+
+msgid "sabantuy.dnf.failed"
+msgstr "финишка җитмәде: җәю вакыты чыккан"
+
+msgid "sabantuy.dnf.gone"
+msgstr "чабыштан төшеп калды: урнаштыру бетерелгән"
+
+msgid "sabantuy.dnf.denied"
+msgstr "стартка чыкмады: яңадан җибәрү кире кагылды"
+
+msgid "sabantuy.dnf.nodata"
+msgstr "үлчәп булмый: соңгы җәюнең вакыты API'да сакланмаган"
+
+msgid "sabantuy.dnf.rolling"
+msgstr "җәю әле тәмамланмаган"
+
+msgid "sabantuy.winner"
+msgstr "Җиңүче — %s: %s сек. Бүләккә тәкә бирелә!"
+
+msgid "sabantuy.winners"
+msgstr "Җиңүчеләр — %s: %s сек. Тәкә уртак!"
+
+msgid "sabantuy.alone"
+msgstr "%s ялгызы чапты: %s сек. Көндәшсез тәкә бирелми."
+
+msgid "sabantuy.no_winner"
+msgstr "Финишка беркем дә җитмәде — тәкә көтүендә калды."
+
+# --- «ayda ел» — ел йомгаклары ---
+msgid "year.usage"
+msgstr "Әмер рәвеше: ayda ел [2026] [-n <мәйдан>] [--context <контекст>]"
+
+msgid "year.bad_arg"
+msgstr "Аңлашылмады: «%s»."
+
+msgid "year.title"
+msgstr "%s ел йомгаклары"
+
+msgid "year.ns"
+msgstr "«%s» мәйданы гына."
+
+msgid "year.only_ns"
+msgstr "Бөтен кластерны күрергә рөхсәт юк, шуңа «%s» мәйданы гына."
+
+msgid "year.age"
+msgstr "%s көнлек"
+
+msgid "year.age.hours"
+msgstr "%s сәгатьлек"
+
+msgid "year.age.new"
+msgstr "бер сәгать тә тулмаган"
+
+msgid "year.oldest"
+msgstr "иң өлкәне — %s (%s)"
+
+msgid "year.oldest_pod"
+msgstr "эшләп торганнарның иң өлкәне — %s (%s)"
+
+msgid "year.cluster"
+msgstr "Кластер: %s"
+
+msgid "year.nodes"
+msgstr "Төеннәр: %s"
+
+msgid "year.namespaces"
+msgstr "Мәйданнар: %s"
+
+msgid "year.pods"
+msgstr "Кузаклар: %s"
+
+msgid "year.restarts"
+msgstr "Яңадан кабызылу рекорды — %s: %s тапкыр"
+
+msgid "year.no_restarts"
+msgstr "Хәзерге кузакларның берсе дә яңадан кабызылмаган — афәрин!"
+
+msgid "year.revision"
+msgstr "Иң тынгысыз урнаштыру — %s: ревизия саны %s"
+
+msgid "year.created"
+msgstr "%s елда төзелгән һәм бүген дә бар (төзелгән / барлыгы):"
+
+msgid "year.months"
+msgstr "Айлар буенча, гыйнвардан декабрьгә: %s"
+
+msgid "year.busiest"
+msgstr "Иң эшлекле көн — %s: %s объект"
+
+msgid "year.images"
+msgstr "Иң еш очраган образлар (савытлар саны):"
+
+msgid "year.forbidden"
+msgstr "Карарга рөхсәт юк: %s"
+
+msgid "year.unread"
+msgstr "Укып булмады: %s"
+
+msgid "year.footnote"
+msgstr "API хәзер булган объектларны гына белә: бетерелгәннәре бу санда юк. Көннәр һәм ел чикләре — UTC буенча."
+
+msgid "year.kind.nodes"
+msgstr "төен"
+
+msgid "year.kind.namespaces"
+msgstr "мәйдан"
+
+msgid "year.kind.pods"
+msgstr "кузак"
+
+msgid "year.kind.deployments"
+msgstr "урнаштыру"
+
+msgid "year.kind.statefulsets"
+msgstr "тезмә"
+
+msgid "year.kind.daemonsets"
+msgstr "көтү"
+
+msgid "year.kind.jobs"
+msgstr "эш"
+
+msgid "year.kind.cronjobs"
+msgstr "вакытлы эш"
+
+msgid "year.kind.services"
+msgstr "хезмәт"
+
+msgid "year.kind.ingresses"
+msgstr "капка"
+
+msgid "year.kind.persistentvolumeclaims"
+msgstr "күләм таләбе"

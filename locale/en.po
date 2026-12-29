@@ -325,3 +325,270 @@ msgstr "Swapping or rolling back one ingredient is kubepkg's job: kubepkg instal
 
 msgid "kullama.missing"
 msgstr "No dish file: %s"
+
+# --- New Year: Kysh Babay and Kar Kyzy ---
+msgid "face.kyshbabay"
+msgstr "Kysh Babay"
+
+msgid "face.karkyzy"
+msgstr "Kar Kyzy"
+
+msgid "festival.newyear"
+msgstr "Happy New Year! Kysh Babay and Kar Kyzy are visiting the cluster. 🎄"
+
+msgid "holiday.newyear"
+msgstr "New Year"
+
+msgid "freeze.denied.newyear"
+msgstr "%s: Kysh Babay and Kar Kyzy keep namespace \"%s\" frozen through January 8, and changes are denied. For an emergency, annotate the object with \"%s\" and the reason."
+
+msgid "freeze.unverified.newyear"
+msgstr "Holiday dates for %d are not verified yet: until they are added to data/holidays.tt, the change freeze covers only the New Year days of that year."
+
+# --- "ayda sabantuy": a race of deployments ---
+msgid "sabantuy.title"
+msgstr "Sabantuy: a race in namespace \"%s\""
+
+msgid "sabantuy.where"
+msgstr "Context: %s · namespace: %s"
+
+msgid "sabantuy.will_restart"
+msgstr "These deployments will be restarted (kubectl rollout restart) and their pods replaced:"
+
+msgid "sabantuy.replicas"
+msgstr "replicas: %s"
+
+msgid "sabantuy.confirm"
+msgstr "Start the race? [y/N]"
+
+msgid "sabantuy.cancelled"
+msgstr "No race: the cluster was not touched."
+
+msgid "sabantuy.need_yes"
+msgstr "There is no terminal to ask for confirmation. In a script add --yes, or measure without a restart with --last."
+
+msgid "sabantuy.usage"
+msgstr "Usage: ayda sabantuy <deployment>… | -l <selector>  [-n <namespace>] [--last] [--yes] [--timeout=5m]"
+
+msgid "sabantuy.nobody"
+msgstr "Nobody to race: name the deployments or give -l <selector>."
+
+msgid "sabantuy.names_or_selector"
+msgstr "Give names or a selector, not both."
+
+msgid "sabantuy.none_match"
+msgstr "No deployment matches the selector \"%s\"."
+
+msgid "sabantuy.only_deploy"
+msgstr "\"%s\": only deployments race."
+
+msgid "sabantuy.bad_flag"
+msgstr "Unknown flag: \"%s\"."
+
+msgid "sabantuy.bad_timeout"
+msgstr "Not a timeout: \"%s\". For example: 90s, 5m, 1h."
+
+msgid "sabantuy.no_value"
+msgstr "The flag \"%s\" needs a value."
+
+msgid "sabantuy.zero"
+msgstr "\"%s\" has 0 replicas: it has no pod to race with."
+
+msgid "sabantuy.paused"
+msgstr "\"%s\" is paused and cannot be restarted."
+
+msgid "sabantuy.untouched"
+msgstr "The race did not start, and nothing was restarted."
+
+msgid "sabantuy.go"
+msgstr "And they're off!"
+
+msgid "sabantuy.sec"
+msgstr "s"
+
+msgid "sabantuy.finished"
+msgstr "%s finished: %s s"
+
+msgid "sabantuy.dropped"
+msgstr "%s dropped out"
+
+msgid "sabantuy.interrupted"
+msgstr "Stopped watching; the restarted deployments keep rolling out."
+
+msgid "sabantuy.lost"
+msgstr "The cluster stopped answering, so the watch ended. The restarted deployments keep rolling out."
+
+msgid "sabantuy.nobody_started"
+msgstr "Nobody made it to the start."
+
+msgid "sabantuy.col.place"
+msgstr "place"
+
+msgid "sabantuy.col.name"
+msgstr "deployment"
+
+msgid "sabantuy.col.pods"
+msgstr "pods"
+
+msgid "sabantuy.col.total"
+msgstr "total"
+
+msgid "sabantuy.col.queue"
+msgstr "queue"
+
+msgid "sabantuy.col.sched"
+msgstr "schedule"
+
+msgid "sabantuy.col.start"
+msgstr "start"
+
+msgid "sabantuy.col.ready"
+msgstr "readiness"
+
+msgid "sabantuy.legend"
+msgstr "Whole seconds, by the API server's timestamps; the parts are those of the last pod to get Ready."
+
+msgid "sabantuy.legend.parts"
+msgstr "queue: until the pod is created · schedule: until it has a node · start: until containers run · readiness: until Ready"
+
+msgid "sabantuy.legend.condition"
+msgstr "* pods were replaced after the rollout: the time comes from the deployment's Progressing condition, and its parts are unknown."
+
+msgid "sabantuy.legend.last"
+msgstr "By the last rollouts: nothing was restarted. They may have happened at different times and under different load."
+
+msgid "sabantuy.dnf.timeout"
+msgstr "did not finish: not every pod was Ready in %s s"
+
+msgid "sabantuy.dnf.failed"
+msgstr "did not finish: the rollout exceeded its progress deadline"
+
+msgid "sabantuy.dnf.gone"
+msgstr "dropped out: the deployment was deleted"
+
+msgid "sabantuy.dnf.denied"
+msgstr "did not start: the restart was refused"
+
+msgid "sabantuy.dnf.nodata"
+msgstr "cannot be measured: the API no longer has the times of its last rollout"
+
+msgid "sabantuy.dnf.rolling"
+msgstr "its rollout has not completed yet"
+
+msgid "sabantuy.winner"
+msgstr "The winner is %s: %s s. The ram goes to the winner!"
+
+msgid "sabantuy.winners"
+msgstr "The winners are %s: %s s each. They share the ram!"
+
+msgid "sabantuy.alone"
+msgstr "%s ran alone: %s s. No rivals, no ram."
+
+msgid "sabantuy.no_winner"
+msgstr "Nobody finished, so the ram stays with the flock."
+
+# --- "ayda year": the year in review ---
+msgid "year.usage"
+msgstr "Usage: ayda year [2026] [-n <namespace>] [--context <context>]"
+
+msgid "year.bad_arg"
+msgstr "Not understood: \"%s\"."
+
+msgid "year.title"
+msgstr "The year %s in review"
+
+msgid "year.ns"
+msgstr "Namespace \"%s\" only."
+
+msgid "year.only_ns"
+msgstr "You may not list pods across the cluster, so this is namespace \"%s\" only."
+
+msgid "year.age"
+msgstr "%s d old"
+
+msgid "year.age.hours"
+msgstr "%s h old"
+
+msgid "year.age.new"
+msgstr "less than an hour old"
+
+msgid "year.oldest"
+msgstr "the oldest is %s (%s)"
+
+msgid "year.oldest_pod"
+msgstr "the oldest running one is %s (%s)"
+
+msgid "year.cluster"
+msgstr "The cluster is %s"
+
+msgid "year.nodes"
+msgstr "Nodes: %s"
+
+msgid "year.namespaces"
+msgstr "Namespaces: %s"
+
+msgid "year.pods"
+msgstr "Pods: %s"
+
+msgid "year.restarts"
+msgstr "The restart record belongs to %s: %s restarts"
+
+msgid "year.no_restarts"
+msgstr "None of the current pods has ever restarted. Well done!"
+
+msgid "year.revision"
+msgstr "The most restless deployment is %s: revision %s"
+
+msgid "year.created"
+msgstr "Created in %s and still here (created / total):"
+
+msgid "year.months"
+msgstr "By month, January to December: %s"
+
+msgid "year.busiest"
+msgstr "The busiest day was %s: %s objects"
+
+msgid "year.images"
+msgstr "The most used images (by containers):"
+
+msgid "year.forbidden"
+msgstr "No permission to list: %s"
+
+msgid "year.unread"
+msgstr "Could not be read: %s"
+
+msgid "year.footnote"
+msgstr "The API only knows the objects that exist now: deleted ones are not counted. Days and the year's bounds are in UTC."
+
+msgid "year.kind.nodes"
+msgstr "nodes"
+
+msgid "year.kind.namespaces"
+msgstr "namespaces"
+
+msgid "year.kind.pods"
+msgstr "pods"
+
+msgid "year.kind.deployments"
+msgstr "deployments"
+
+msgid "year.kind.statefulsets"
+msgstr "statefulsets"
+
+msgid "year.kind.daemonsets"
+msgstr "daemonsets"
+
+msgid "year.kind.jobs"
+msgstr "jobs"
+
+msgid "year.kind.cronjobs"
+msgstr "cronjobs"
+
+msgid "year.kind.services"
+msgstr "services"
+
+msgid "year.kind.ingresses"
+msgstr "ingresses"
+
+msgid "year.kind.persistentvolumeclaims"
+msgstr "persistentvolumeclaims"
