@@ -26,6 +26,7 @@ func main() {
 	zone := flag.String("timezone", "Europe/Moscow", "the time zone whose date decides the holiday (Kazan's by default)")
 	mode := flag.String("mode", freeze.ModeEnforce, "enforce, or warn to only warn in every namespace")
 	holidays := flag.String("holidays", "", "a holidays.tt to use instead of the built-in data/holidays.tt")
+	newYear := flag.Bool("new-year", false, "freeze the New Year days too, December 31 to January 8 of every year")
 	exemptUsers := flag.String("exempt-users", "system:kube-controller-manager,system:kube-scheduler,system:node:*,system:serviceaccount:kube-system:*,system:serviceaccount:keda:keda-operator",
 		"users never frozen, comma-separated; a trailing * matches a prefix")
 	exemptGroups := flag.String("exempt-groups", "system:nodes", "groups never frozen, comma-separated")
@@ -63,8 +64,10 @@ func main() {
 	if *today != "" {
 		log.Printf("pretending today is %s", *today)
 	}
-	f := &freeze.Freeze{Calendar: cal, Catalog: cat, Location: loc, Now: now, Mode: *mode,
-		ExemptUsers: list(*exemptUsers), ExemptGroups: list(*exemptGroups), SkipResources: list(*skip)}
+	f := &freeze.Freeze{
+		Calendar: cal, Catalog: cat, Location: loc, Now: now, Mode: *mode, NewYear: *newYear,
+		ExemptUsers: list(*exemptUsers), ExemptGroups: list(*exemptGroups), SkipResources: list(*skip),
+	}
 	if parents, err := freeze.NewInCluster(); err == nil {
 		f.Parents = parents
 	} else {
@@ -72,15 +75,24 @@ func main() {
 	}
 	log.Printf("change freeze: %d holidays, %s, mode %s", len(cal), loc, *mode)
 	if !cal.Verified(now(), loc) {
-		log.Printf("no verified holiday dates for %d in the holidays file: nothing is frozen this year until they are added", now().In(loc).Year())
+		frozen := "nothing is frozen this year"
+		if *newYear {
+			frozen = "only the New Year days are frozen this year"
+		}
+		log.Printf("no verified holiday dates for %d in the holidays file: %s until they are added", now().In(loc).Year(), frozen)
+	}
+	if *newYear {
+		log.Printf("New Year freeze: December 31 to January 8, every year")
 	}
 
 	mux := http.NewServeMux()
 	mux.Handle("/validate/", f)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok\n")) })
 	certs := &reloader{cert: *certFile, key: *keyFile}
-	srv := &http.Server{Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second,
-		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: certs.get}}
+	srv := &http.Server{
+		Addr: *listen, Handler: mux, ReadHeaderTimeout: 10 * time.Second,
+		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: certs.get},
+	}
 	log.Fatal(srv.ListenAndServeTLS("", ""))
 }
 

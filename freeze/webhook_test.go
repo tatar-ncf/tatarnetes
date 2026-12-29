@@ -225,6 +225,57 @@ func TestCatalogMatchesTheShell(t *testing.T) {
 	}
 }
 
+// The New Year freeze is off unless asked for, covers December 31 to January 8
+// by Kazan's clock, and verifies no year.
+func TestNewYear(t *testing.T) {
+	for _, c := range []struct {
+		now    time.Time
+		frozen bool
+	}{
+		{time.Date(2026, 12, 30, 20, 59, 0, 0, time.UTC), false}, // 23:59 on the 30th in Kazan
+		{time.Date(2026, 12, 30, 21, 0, 0, 0, time.UTC), true},   // midnight, December 31
+		{time.Date(2027, 1, 1, 12, 0, 0, 0, kazan), true},
+		{time.Date(2027, 1, 8, 23, 59, 0, 0, kazan), true},
+		{time.Date(2027, 1, 9, 0, 0, 0, 0, kazan), false},
+		{time.Date(2027, 12, 8, 12, 0, 0, 0, kazan), false},
+		{time.Date(2027, 1, 31, 12, 0, 0, 0, kazan), false},
+	} {
+		f := newFreeze(t, c.now)
+		if resp := f.Decide(req("CREATE"), ModeEnforce); !resp.Allowed {
+			t.Errorf("%s: denied with the New Year freeze off", c.now)
+		}
+		f.NewYear = true
+		if resp := f.Decide(req("CREATE"), ModeEnforce); resp.Allowed == c.frozen {
+			t.Errorf("%s: allowed %v, want frozen %v", c.now, resp.Allowed, c.frozen)
+		}
+	}
+
+	f := newFreeze(t, time.Date(2027, 1, 2, 12, 0, 0, 0, kazan))
+	f.NewYear = true
+	resp := f.Decide(req("DELETE"), ModeEnforce)
+	for _, want := range []string{"Яңа ел: Кыш Бабай белән Кар Кызы «shop»", "New Year: Kysh Babay and Kar Kyzy", BreakGlassAnnotation} {
+		if resp.Result == nil || !strings.Contains(resp.Result.Message, want) {
+			t.Errorf("denial %+v lacks %q", resp.Result, want)
+		}
+	}
+	if resp := f.Decide(req("CREATE"), ModeWarn); !resp.Allowed || len(resp.Warnings) != 1 || !strings.Contains(resp.Warnings[0], "Today is New Year") {
+		t.Errorf("warn mode: %+v", resp)
+	}
+
+	// The rest of the year is still unverified, and the warning says which
+	// days are covered.
+	f = newFreeze(t, sabantuy7)
+	f.NewYear = true
+	resp = f.Decide(req("CREATE"), ModeEnforce)
+	if !resp.Allowed || len(resp.Warnings) != 1 || !strings.Contains(resp.Warnings[0], "covers only the New Year days") {
+		t.Errorf("unverified year: %+v", resp)
+	}
+	cal, err := ParseHolidays([]byte("2027-01-01 festival.newyear\n"))
+	if err != nil || cal.Verified(sabantuy7, kazan) {
+		t.Errorf("a New Year date verified 2027 (%v)", err)
+	}
+}
+
 func TestFixedDay(t *testing.T) {
 	now, err := FixedDay("2026-06-20", kazan)
 	if err != nil {

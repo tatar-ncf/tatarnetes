@@ -35,6 +35,9 @@ spec:
         {{- if .Values.holidays }}
         - --holidays=/holidays/holidays.tt
         {{- end }}
+        {{- if (.Values.newYear).enabled }}
+        - --new-year
+        {{- end }}
         {{- if .Values.today }}
         - --today={{ .Values.today }}
         {{- end }}

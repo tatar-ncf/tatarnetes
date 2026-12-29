@@ -57,7 +57,7 @@ IT terminology, not parody. Community feedback welcome via PR.*
 
 ## Headlamp менюсы / Headlamp menu
 
-*Яңа тәкъдимнәр: Headlamp 0.46 менюсын
+*Яңа тәкъдимнәр: Headlamp 0.47 менюсын
 ([tatarnetes-ui](https://github.com/tatar-ncf/tatarnetes-ui) плагины) тәрҗемә
 иткәндә барлыкка килде. Бу өлкәдә урнашкан татар терминнары юк; югарыдагы
 кагыйдәләр буенча төзелде: мәгънәле татар сүзе булса — тәрҗемә (*сыйныф* —
@@ -66,7 +66,7 @@ class, *сәясәт* — policy, *калып* — template), юк икән — 
 да бәхәсле, носителләр һәм белгечләр төзәтмәсен көтә. «төркем» cluster өчен
 алынган, шуңа PodGroup — **кузак берләшмәсе**.*
 
-*New proposals, made while translating the Headlamp 0.46 menu (the
+*New proposals, made while translating the Headlamp 0.47 menu (the
 tatarnetes-ui plugin). There are no established Tatar terms for these; they
 follow the rules above — a meaningful Tatar word where one fits, otherwise an
 international word already used in Tatar. All are open to correction.*
@@ -106,6 +106,10 @@ international word already used in Tatar. All are open to correction.*
 | **кузак берләшмәсе** | бергә бүленергә тиешле кузаклар | podgroup | тәрҗемә |
 | **махсус ресурс** | кулланучы өстәгән ресурс төре (CRD) | customresource | тәрҗемә |
 | **нөсхә** | ресурс төренең бер объекты | instance | тәрҗемә |
+| **ышаныч җыелмасы** | төркем ышана торган сертификатлар (CA) җыелмасы | clustertrustbundle | тәрҗемә |
+| **сертификат имзалау гаризасы** | сертификатны имзалауны сорау (CSR) | certificatesigningrequest | тәрҗемә |
+| **үзгәртүче кертү сәясәте** | объектны кластерга керткәндә үзгәртә торган кагыйдә | mutatingadmissionpolicy | тәрҗемә |
+| **ресурс кисәге** | төендәге җайланмалар исемлегенең бер кисәге (DRA) | resourceslice | тәрҗемә |
 
 ## Мисаллар / Usage in Tatarnetes
 

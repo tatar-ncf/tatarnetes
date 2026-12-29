@@ -14,6 +14,7 @@ NS=freeze
 REL=freeze
 HOLIDAY=2026-06-20   # Sabantuy, a verified date of data/holidays.tt
 ORDINARY=2026-06-19
+NEWYEAR=2027-01-02     # with newYear.enabled; the dates of 2027 are not verified
 UNVERIFIED=1999-06-20   # a year data/holidays.tt will never have
 HUMAN=(--as=alsu --as-group=system:authenticated)
 BREAK=tatar-ncf.github.io/break-glass
@@ -274,6 +275,34 @@ expect_allowed "enforce namespace says the year is not verified" "1999 елны�
 	kubectl "${HUMAN[@]}" -n shop create configmap unverified --from-literal=a=b
 expect_allowed "controllers hear nothing" - \
 	kubectl --as=system:serviceaccount:kube-system:generic-garbage-collector -n shop delete configmap unverified
+
+step "the New Year ($NEWYEAR): off unless enabled"
+install "$NEWYEAR"
+sleep 3
+expect_allowed "New Year freeze off" "Holiday dates for 2027 are not verified yet.*freezes no day" \
+	kubectl "${HUMAN[@]}" -n shop create configmap kysh-babay --from-literal=a=b
+install "$NEWYEAR" --set newYear.enabled=true
+wait_for_freeze
+if out=$(kubectl "${HUMAN[@]}" -n shop delete configmap kysh-babay 2>&1); then
+	fail "New Year freeze on: allowed, want denied"; show "$out"
+elif grep -q 'Кыш Бабай белән Кар Кызы «shop»' <<<"$out" && grep -q 'Kysh Babay and Kar Kyzy keep namespace "shop" frozen through January 8' <<<"$out"; then
+	pass "New Year freeze on: denied in Tatar and English"; show "$out"
+else
+	fail "New Year freeze on: failed without its message"; show "$out"
+fi
+expect_allowed "New Year, warn namespace" "Бүген Яңа ел.*Today is New Year" \
+	kubectl "${HUMAN[@]}" -n bazaar create configmap kar-kyzy --from-literal=a=b
+expect_allowed "New Year under break-glass" "INC-2027" kubectl "${HUMAN[@]}" -n shop apply -f - <<EOF
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: chyrshy, annotations: {$BREAK: INC-2027}}
+EOF
+expect_allowed "New Year: controllers are never frozen" - \
+	kubectl --as=system:serviceaccount:kube-system:generic-garbage-collector -n shop delete configmap kysh-babay
+install 2027-01-09 --set newYear.enabled=true
+sleep 3
+expect_allowed "January 9: thawed, and says what is covered" "covers only the New Year days" \
+	kubectl "${HUMAN[@]}" -n shop create configmap thawed --from-literal=a=b
 
 echo
 if ((fails)); then

@@ -10,7 +10,7 @@ unset AYDA_KUBECTL AYDA_BACKEND AYDA_SKCTL AYDA_FORCE_TEA AYDA_COMPLETE_TIMEOUT 
 
 export AYDA_HOME="$HERE"
 # shellcheck source=/dev/null
-for m in render alif catalog i18n faces complete dictionary phrases teatime errors skctl explain kullama; do . "lib/$m.sh"; done
+for m in render alif catalog i18n faces complete dictionary phrases teatime errors skctl explain kullama when sabantuy year; do . "lib/$m.sh"; done
 
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf '  ✓ %s\n' "$1"; }
@@ -73,6 +73,11 @@ eq "Sabantuy 2026"                   "festival.sabantuy" "$(fest 2026-06-20 6)"
 eq "same day 2027 is not verified"   ""                  "$(fest 2027-06-20 7)"
 eq "Uraza 2026"                      "festival.uraza"    "$(fest 2026-03-20 5)"
 eq "Nauruz is fixed"                 "festival.nauruz"   "$(fest 2027-03-21 7)"
+eq "New Year's Eve, any year"        "festival.newyear"  "$(fest 2026-12-31 4)"
+eq "January 1, a Friday: New Year first" "festival.newyear" "$(fest 2027-01-01 5)"
+eq "January 8 is the last day"       "festival.newyear"  "$(fest 2031-01-08 3)"
+eq "January 9 is an ordinary day"    ""                  "$(fest 2027-01-09 6)"
+eq "December 30 is an ordinary day"  ""                  "$(fest 2026-12-30 3)"
 
 echo "── kubectl error hints (tat_error_hint) ──"
 eq "unknown kind → nomatch"   "err.hint.nomatch"   "$(tat_error_hint 'error: the server could not find the requested resource')"
@@ -301,10 +306,10 @@ case "$out" in *"kubernetes/kubernetes@$K8S_PIN — апстрим белән т
 case "$out" in *"апстримда релиз юк"*) ok "  kuberoot has no releases";; *) bad "  kuberoot has no releases" "апстримда релиз юк" "$out";; esac
 case "$out" in *"соңгы релиз: белеп булмады"*) ok "  rate-limited latest: could not tell";; *) bad "  rate-limited latest" "белеп булмады" "$out";; esac
 eq "  one read of the freeze image" "1" "$(grep -c 'get deployments -A -l app.kubernetes.io/name=tatarnetes-freeze' "$KLOG")"
-out="$(FREEZE_TAG=v1.37.1-tatar.0 K8S_LATEST=v1.38.0 AYDA_ALIF=latin dish kullama)"; rc=$?
+out="$(FREEZE_TAG=v1.37.1-tatar.0 K8S_LATEST=v9.9.9 AYDA_ALIF=latin dish kullama)"; rc=$?
 eq "swapped freeze → rc 1"        "1" "$rc"
 case "$out" in *"urnaşkan: v1.37.1-tatar.0 — sawıttagıdan aerıla"*) ok "  Latin: differs";; *) bad "  Latin: differs" "sawıttagıdan aerıla" "$out";; esac
-case "$out" in *"artık peşkän: apstrimda v1.38.0 çıkkan"*) ok "  overcooked against upstream";; *) bad "  overcooked" "artık peşkän" "$out";; esac
+case "$out" in *"artık peşkän: apstrimda v9.9.9 çıkkan"*) ok "  overcooked against upstream";; *) bad "  overcooked" "artık peşkän" "$out";; esac
 case "$out" in *"tatarnetes-freeze."*"kubepkg rollback"*) ok "  verdict names it and how to roll back";; *) bad "  verdict" "tatarnetes-freeze … kubepkg rollback" "$out";; esac
 eq "Arabic script verb" "0" "$(FREEZE_TAG="$dishv" dish "$(printf '%s' куллама | cyrl_to_arab)" >/dev/null; echo $?)"
 case "$(FREEZE_TAG="$dishv" AYDA_LANG=en dish dish)" in *"Kullama $dishv — the versions"*"The dish is ready"*) ok "English alias dish";; *) bad "English alias dish" "Kullama … ready" "";; esac
@@ -329,7 +334,7 @@ fi
 
 echo "── faces: alignment ──"
 eq "tat_width counts code points, not bytes" "5" "$(tat_width '╱‿ᵕ◆ä')"
-for mood in happy angry tea; do
+for mood in happy angry tea newyear; do
   # Йөз блогы — турыпочмак / the face block is a rectangle: every line TAT_FACE_W wide.
   badw=""; n=0
   while IFS= read -r l; do n=$((n + 1)); w=$(tat_width "$l"); [ "$w" -eq "$TAT_FACE_W" ] || badw="$badw L$n=$w"; done <<EOF
@@ -355,7 +360,7 @@ eq "caption arab"  "$(printf '%s' түбәтәй | cyrl_to_arab)" "$(AYDA_ALIF=a
 eq "caption en"    "skullcap" "$(AYDA_LANG=en cap tea)"
 case "$(AYDA_ALIF=latin tat_face tea)" in *"sötle çäy"*) ok "tea cup caption latin";; *) bad "tea cup caption latin" "*sötle çäy*" "$(AYDA_ALIF=latin tat_face tea)";; esac
 for a in latin arab; do
-  for mood in happy angry tea; do
+  for mood in happy angry tea newyear; do
     if has_cyrl "$(AYDA_ALIF=$a tat_face "$mood")"; then bad "face $mood: no Cyrillic left ($a)" "" "$(AYDA_ALIF=$a tat_face "$mood")"; else ok "face $mood: no Cyrillic left ($a)"; fi
   done
   for cmd in версия чәй; do
@@ -372,12 +377,193 @@ echo "── calendar: verified years ──"
 . lib/calendar.sh
 if tat_holidays_verified 2026; then ok "2026 verified"; else bad "2026 verified" 0 1; fi
 if tat_holidays_verified 1999; then bad "1999 not verified" 1 0; else ok "1999 not verified"; fi
+nyfile="$STUBD/newyear.tt"; echo '2027-01-01 festival.newyear' > "$nyfile"
+if (_HOLIDAYS_FILE="$nyfile"; tat_holidays_verified 2027); then bad "a New Year date verifies no year" 1 0; else ok "a New Year date verifies no year"; fi
+echo '2027-03-09 festival.uraza' >> "$nyfile"
+if (_HOLIDAYS_FILE="$nyfile"; tat_holidays_verified 2027); then ok "a movable date next to it does"; else bad "a movable date next to it does" 0 1; fi
 if (_HOLIDAYS_FILE=/dev/null; tat_holidays_verified 2026); then bad "no file: not verified" 1 0; else ok "no file: not verified"; fi
 case "$(AYDA_LANG=en t calendar.unverified 2027)" in
   "Holiday dates for 2027 are not verified yet:"*) ok "calendar.unverified en" ;;
   *) bad "calendar.unverified en" "Holiday dates for 2027 are not verified yet: ..." "$(AYDA_LANG=en t calendar.unverified 2027)" ;;
 esac
 if has_cyrl "$(AYDA_ALIF=latin t calendar.unverified 2027)"; then bad "calendar.unverified latin" "" "$(AYDA_ALIF=latin t calendar.unverified 2027)"; else ok "calendar.unverified latin"; fi
+
+echo "── when: timestamps in awk ──"
+ep() { awk "$TAT_AWK_EPOCH"'BEGIN { print epoch(ARGV[1]) }' "$1"; }
+eq "epoch 1970"             "0"          "$(ep 1970-01-01T00:00:00Z)"
+eq "epoch leap day"         "1709208000" "$(ep 2024-02-29T12:00:00Z)"
+eq "epoch year's end"       "1798761599" "$(ep 2026-12-31T23:59:59Z)"
+eq "epoch <none> → -1"      "-1"         "$(ep '<none>')"
+for ts in 2024-02-29T12:00:00Z 2026-12-31T23:59:59Z 2000-03-01T00:00:00Z; do
+  eq "stamp(epoch) $ts" "$ts" "$(awk "$TAT_AWK_EPOCH"'BEGIN { print stamp(epoch(ARGV[1])) }' "$ts")"
+done
+
+echo "── сабантуй: evaluation (_sb_eval) ──"
+# Катнашучы web: 2 реплика, яңа ReplicaSet web-b / the race of web, two replicas.
+T=2026-12-29T10:00
+web_race() { cat <<LINES
+O web 1
+O gone 1
+D web u1 ${1:-3} 3 2 <none> 2 ReplicaSetUpdated $T:00Z
+R a web-a u1 1 2026-01-01T00:00:00Z <none>
+R b web-b u1 2 $T:00Z <none>
+P web-a 2026-01-01T00:00:00Z <none> True 2026-01-01T00:00:00Z <none> 2026-01-01T00:00:01Z True 2026-01-01T00:00:02Z <none>
+P web-b $T:00Z <none> True $T:01Z <none> $T:03Z True $T:05Z <none>
+P web-b $T:05Z <none> True $T:06Z <none> $T:08Z,$T:09Z ${2:-True} $T:12Z ${3:-<none>}
+LINES
+}
+eq "done: total and its parts are the last pod's" "web done 2 2 100 12 5 1 3 3 pods -" "$(web_race | _sb_eval live | sed -n 1p)"
+eq "a deleted contestant is gone"                 "gone gone" "$(web_race | _sb_eval live | sed -n 2p | cut -d' ' -f1,2)"
+eq "one pod not Ready: still running"             "web run 1 2 80" "$(web_race 3 False | _sb_eval live | sed -n 1p | cut -d' ' -f1-5)"
+eq "the reason a pod is stuck"                    "ImagePullBackOff" "$(web_race 3 False ImagePullBackOff | _sb_eval live | sed -n 1p | awk '{print $NF}')"
+eq "ContainerCreating is not a reason"            "-" "$(web_race 3 False ContainerCreating | _sb_eval live | sed -n 1p | awk '{print $NF}')"
+eq "controller has not seen the restart yet"      "run" "$(web_race 4 | _sb_eval live | sed -n 1p | cut -d' ' -f2)"
+eq "the old revision never counts"                "run" "$(web_race | sed 's/^O web 1/O web 2/' | _sb_eval live | sed -n 1p | cut -d' ' -f2)"
+eq "progress deadline"                            "web fail" "$(web_race 3 False | sed 's/ReplicaSetUpdated/ProgressDeadlineExceeded/' | _sb_eval live | sed -n 1p | cut -d' ' -f1,2)"
+# last_race RS-CREATED REVISION-HISTORY COMPLETED POD-CREATED [EVENT]
+last_race() { cat <<LINES
+O web 2
+D web u1 3 3 1 <none> 2 NewReplicaSetAvailable $3
+R b web-b u1 2 $1 $2
+P web-b $4 <none> True $4 <none> $T:08Z True $T:09Z <none>
+${5:-}
+LINES
+}
+ev() { last_race "$@" | _sb_eval last | cut -d' ' -f2,6,11; }
+eq "last: from the rollout's own pods"      "done 9 pods"       "$(ev $T:00Z '<none>' $T:10Z $T:02Z)"
+eq "last: pods replaced since → condition"  "done 5 condition"  "$(ev $T:00Z '<none>' $T:05Z $T:07Z)"
+eq "last: rolled out at zero replicas"      "nodata - -"        "$(ev $T:00Z '<none>' $T:00Z $T:07Z)"
+eq "last: rollback without its event"       "nodata - -"        "$(ev 2026-01-01T00:00:00Z 1 $T:10Z $T:02Z)"
+eq "last: a rollback that started no pods" "nodata - -"     "$(ev 2026-01-01T00:00:00Z 1 $T:10Z $T:02Z "E web 2026-01-01T00:00:00Z Scaled up replica set web-b from 0 to 1
+R c web-c u1 1 2026-01-02T00:00:00Z <none>")"
+eq "last: rollback timed by its event"      "done 8 pods"       "$(ev 2026-01-01T00:00:00Z 1 $T:10Z $T:02Z "E web $T:01Z Scaled up replica set web-b from 0 to 1")"
+eq "_sb_seconds 2m"    "120" "$(_sb_seconds 2m)"
+eq "_sb_seconds 090"   "90"  "$(_sb_seconds 090)"
+eq "_sb_seconds x"     "1"   "$(_sb_seconds 5x >/dev/null; echo $?)"
+eq "_sb_seconds 0"     "1"   "$(_sb_seconds 0 >/dev/null; echo $?)"
+
+echo "── сабантуй: through bin/ayda (stub kubectl) ──"
+RACE="$STUBD/race"; mkdir -p "$RACE"
+cat > "$RACE/kubectl" <<'KEOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$KLOG"
+R=1; [ -f "$RACE/restarted" ] && R=2
+T=2026-12-29T10:00
+case "$*" in
+  "config current-context"*) echo kind-kazan ;;
+  "config view"*)            printf bazaar ;;
+  "get deploy "*missing*)    echo 'Error from server (NotFound): deployments.apps "missing" not found' >&2; exit 1 ;;
+  "get deploy "*zero*)       echo "zero uz 1 1 0 <none> 1 NewReplicaSetAvailable $T:00Z" ;;
+  "get deploy "*-l*app=none*) ;;
+  "get deploy "*) for d in web api slow; do
+      case "$*" in *"$d"*|*" -l "*) echo "$d u$d $R $R 1 <none> $R NewReplicaSetAvailable $T:30Z" ;; esac; done ;;
+  "rollout restart deploy "*)
+      touch "$RACE/restarted"
+      for d in web api slow; do case "$*" in *"$d"*)
+        if [ "$d" = "${REFUSE:-}" ]; then echo 'error: failed to patch: admission webhook denied the request' >&2; bad=1
+        else echo "deployment.apps/$d restarted"; fi ;; esac; done
+      exit "${bad:-0}" ;;
+  "get rs "*) for d in web api slow; do
+      echo "h$d$R $d-$R u$d $R $T:00Z <none>"; done ;;
+  "get pods "*) for d in "web 09" "api ${API:-04}" "slow -"; do
+      case "$*" in *"h${d% *}$R"*) ;; *) continue ;; esac
+      if [ "${d#* }" = - ]; then echo "${d% *}-$R $T:00Z <none> True $T:00Z <none> <none> False $T:00Z ImagePullBackOff"
+      else echo "${d% *}-$R $T:00Z <none> True $T:01Z <none> $T:02Z True $T:${d#* }Z <none>"; fi; done ;;
+esac
+KEOF
+chmod +x "$RACE/kubectl"; export RACE
+race() { : > "$KLOG"; rm -f "$RACE/restarted"
+  AYDA_NO_TEA=1 AYDA_KUBECTL="$RACE/kubectl" bash bin/ayda сабантуй "$@" >"$RACE/out" 2>"$RACE/err" </dev/null; echo $?; }
+restarts() { grep -c '^rollout restart' "$KLOG"; }
+eq "no --yes, no terminal → rc 64"         "64" "$(race web api)"
+eq "  nothing restarted"                   "0"  "$(restarts)"
+eq "web and api race → rc 0"               "0"  "$(race web api --yes)"
+eq "  one restart for all of them"         "rollout restart deploy web api --request-timeout=20s" "$(grep '^rollout' "$KLOG")"
+eq "  api is first with 4 s = 0+1+1+2"     "1 api 1/1 4 0 1 1 2" "$(sed -n 2p "$RACE/out" | xargs)"
+eq "  web is second"                       "2 web 1/1 9 0 1 1 7" "$(sed -n 3p "$RACE/out" | xargs)"
+case "$(cat "$RACE/out")" in *"🐏 Җиңүче — api: 4 сек"*) ok "  the ram goes to api";; *) bad "  the ram goes to api" "Җиңүче — api" "$(cat "$RACE/out")";; esac
+eq "equal time → a shared first place"     "1 api|1 web" "$(API=09 race web api --yes >/dev/null; sed -n '2,3p' "$RACE/out" | awk '{print $1, $2}' | paste -sd'|' -)"
+eq "someone does not finish → rc 1"        "1"  "$(race web slow --yes --timeout=1s)"
+case "$(cat "$RACE/out")" in *"1 секундта"*"(ImagePullBackOff)"*) ok "  and the table says why";; *) bad "  and the table says why" "ImagePullBackOff" "$(cat "$RACE/out")";; esac
+eq "a refused restart → rc 1, others race" "1"  "$(REFUSE=api race web api --yes)"
+case "$(cat "$RACE/out")" in *web*9*"стартка чыкмады"*) ok "  the refused one did not start";; *) bad "  the refused one did not start" "стартка чыкмады" "$(cat "$RACE/out")";; esac
+eq "everyone refused → rc 1"               "1"  "$(REFUSE=api race api --yes)"
+eq "--last restarts nothing"               "0 0" "$(race --last web api) $(restarts)"
+eq "--соңгы is the same"                   "0 0" "$(race --соңгы web) $(restarts)"
+eq "a selector finds the contestants"      "0"  "$(race -l team=a --last)"
+eq "  slow, its pods not Ready now, by its condition" "3 slow 0/1 30* - - - -" "$(grep slow "$RACE/out" | xargs)"
+eq "a missing deployment → rc 1, no restart" "1 0" "$(race web missing --yes) $(restarts)"
+eq "zero replicas → rc 1, no restart"      "1 0" "$(race zero --yes) $(restarts)"
+eq "empty selector result → rc 1"          "1"  "$(race -l app=none --yes)"
+eq "nobody named → rc 64"                  "64" "$(race)"
+eq "names and a selector → rc 64"          "64" "$(race web -l a=b)"
+eq "a statefulset → rc 64"                 "64" "$(race sts/db)"
+eq "deploy/web and урнаштыру web are names" "rollout restart deploy web --request-timeout=20s" "$(race урнаштыру deploy/web --yes >/dev/null; grep '^rollout' "$KLOG")"
+eq "a bad timeout → rc 64"                 "64" "$(race web --timeout=soon)"
+eq "an unknown flag → rc 64"               "64" "$(race web --force)"
+eq "-n and --context go to every call"     "" "$(race -n shop --context=kind-x web --yes >/dev/null; grep -v -- '-n shop --context=kind-x' "$KLOG")"
+eq "latin verb"                            "64" "$(AYDA_NO_TEA=1 AYDA_KUBECTL="$RACE/kubectl" bash bin/ayda sabantuy >/dev/null 2>&1; echo $?)"
+eq "tea time → rc 42, cluster not asked"   "42" "$(: > "$KLOG"; AYDA_NO_TEA='' AYDA_FORCE_TEA=1 AYDA_KUBECTL="$RACE/kubectl" bash bin/ayda сабантуй web --yes >/dev/null 2>&1; echo $?)$(cat "$KLOG")"
+eq "skctl backend → rc 69"                 "69" "$(AYDA_BACKEND=skctl AYDA_NO_TEA=1 bash bin/ayda сабантуй web >/dev/null 2>&1; echo $?)"
+eq "саб<Tab>"                              "сабантуй" "$(cmp_ саб)"
+
+echo "── ел: the year in review (stub kubectl) ──"
+YEAR="$STUBD/year"; mkdir -p "$YEAR"
+cat > "$YEAR/kubectl" <<'KEOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$KLOG"
+deny() { echo "Error from server (Forbidden): $1 is forbidden: User \"alsu\" cannot list" >&2; exit 1; }
+[ -n "${DOWN:-}" ] && { echo 'The connection to the server localhost:6443 was refused' >&2; exit 1; }
+case "$*" in
+  "config view"*) printf shop ;;
+  "get nodes "*)  [ -n "${NARROW:-}" ] && deny nodes
+                  echo "2025-01-10T00:00:00Z kazan v1.38.0"; echo "2026-03-01T00:00:00Z chally v1.38.0" ;;
+  "get namespaces "*) [ -n "${NARROW:-}" ] && deny namespaces
+                  echo "2025-01-10T00:00:00Z kube-system"; echo "2025-01-10T00:00:00Z default"
+                  echo "2025-02-01T00:00:00Z shop"; echo "2026-06-20T00:00:00Z bazaar" ;;
+  "get pods "*)   case "${NARROW:-}:$*" in 1:*" -A "*) deny pods ;; esac
+                  echo "2025-05-01T00:00:00Z shop done-1 Succeeded 0 busybox:1"
+                  echo "2025-06-01T00:00:00Z shop web-1 Running 3,4 nginx:1.27,envoy@sha256:abc"
+                  echo "2026-06-20T01:00:00Z shop web-2 Running 0,0 nginx:1.27,envoy@sha256:abc"
+                  echo "2026-06-20T02:00:00Z bazaar new Pending <none> nginx:1.27" ;;
+  "get deployments "*) echo "2026-02-01T00:00:00Z shop web 57"; echo "2025-02-01T00:00:00Z shop api 3" ;;
+  "get ingresses "*) echo "error: the server doesn't have a resource type \"ingresses\"" >&2; exit 1 ;;
+  "get jobs "*)   deny jobs ;;
+  *)              echo 'No resources found' >&2 ;;
+esac
+KEOF
+chmod +x "$YEAR/kubectl"
+year() { : > "$KLOG"; AYDA_LANG=en AYDA_NO_TEA=1 AYDA_KUBECTL="$YEAR/kubectl" bash bin/ayda ел "$@" >"$YEAR/out" 2>"$YEAR/err"; echo $?; }
+has() { if grep -qF -- "$2" "$YEAR/out"; then ok "$1"; else bad "$1" "$2" "$(cat "$YEAR/out")"; fi; }
+eq "ел 2026 → rc 0"                       "0" "$(year 2026)"
+eq "  only kubectl get, never secrets"    "" "$(grep -v '^get ' "$KLOG"; grep -E 'secret|configmap' "$KLOG")"
+has "  the oldest node"                   "Nodes: 2 · the oldest is kazan"
+has "  kubelet versions"                  "v1.38.0 ×2"
+has "  the oldest namespace, system ones aside" "Namespaces: 4 · the oldest is shop"
+has "  the oldest running pod"            "Pods: 4 · the oldest running one is shop/web-1"
+has "  restarts summed over containers"   "shop/web-1: 7 restarts"
+has "  the most restless deployment"      "shop/web: revision 57"
+has "  pods created that year"            "2 / 4     pods"
+has "  months"                            "·"
+has "  the busiest day"                   "The busiest day was 2026-06-20: 3 objects"
+eq "  images, most used first, no digests" "3× nginx:1.27|2× envoy|1× busybox:1" "$(grep '× ' "$YEAR/out" | sed 's/^ *//' | paste -sd'|' -)"
+has "  a kind without rights is named"    "No permission to list: jobs"
+if grep -q ingresses "$YEAR/out"; then bad "  a kind the server lacks is left out" "" ingresses; else ok "  a kind the server lacks is left out"; fi
+eq "no cluster-wide rights → rc 0"        "0" "$(NARROW=1 year 2026)"
+has "  falls back to one's namespace"     'this is namespace "shop" only'
+has "  and says what it could not see"    "No permission to list: nodes, namespaces, jobs"
+eq "-n shop asks for that namespace only" "" "$(year -n shop >/dev/null; grep -v -- '-n shop' "$KLOG")"
+eq "a cluster that is down → rc 1"        "1" "$(DOWN=1 year)"
+eq "ages: hours up to two days, then days" "47 h old, 2 d old" "$(AYDA_LANG=en _yr_age 47), $(AYDA_LANG=en _yr_age 48)"
+DOWN=1 year >/dev/null
+eq "  no invented numbers"                "" "$(cat "$YEAR/out")"
+eq "a wrong argument → rc 64"             "64" "$(year soon)"
+eq "_yr_bars"                             "▁·█▄" "$(echo '1 0 100 50' | _yr_bars)"
+eq "ел<Tab>"                              "ел" "$(cmp_ ел)"
+for a in latin arab; do
+  o="$(AYDA_ALIF=$a AYDA_NO_TEA=1 AYDA_KUBECTL="$YEAR/kubectl" bash bin/ayda ел 2026 2>&1)"
+  if has_cyrl "$o"; then bad "ел: no Cyrillic left ($a)" "" "$o"; else ok "ел: no Cyrillic left ($a)"; fi
+done
 
 echo
 echo "Йомгак / result: PASS=$PASS FAIL=$FAIL"

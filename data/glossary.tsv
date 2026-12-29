@@ -68,3 +68,7 @@
 кузак берләшмәсе	podgroup	бергә бүленергә тиешле кузаклар	тәрҗемә	Headlamp менюсы / Headlamp menu
 махсус ресурс	customresource	кулланучы өстәгән ресурс төре (CRD)	тәрҗемә	Headlamp менюсы / Headlamp menu
 нөсхә	instance	ресурс төренең бер объекты	тәрҗемә	Headlamp менюсы / Headlamp menu
+ышаныч җыелмасы	clustertrustbundle	төркем ышана торган сертификатлар (CA) җыелмасы	тәрҗемә	Headlamp менюсы / Headlamp menu
+сертификат имзалау гаризасы	certificatesigningrequest	сертификатны имзалауны сорау (CSR)	тәрҗемә	Headlamp менюсы / Headlamp menu
+үзгәртүче кертү сәясәте	mutatingadmissionpolicy	объектны кластерга керткәндә үзгәртә торган кагыйдә	тәрҗемә	Headlamp менюсы / Headlamp menu
+ресурс кисәге	resourceslice	төендәге җайланмалар исемлегенең бер кисәге (DRA)	тәрҗемә	Headlamp менюсы / Headlamp menu

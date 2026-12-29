@@ -43,12 +43,24 @@ func (c Calendar) On(t time.Time, loc *time.Location) (key string, ok bool) {
 	return key, ok
 }
 
+// NewYear is the festival key of the New Year days. Their dates never move, so
+// they are not in data/holidays.tt; the freeze covers them only when asked to.
+const NewYear = "festival.newyear"
+
+// IsNewYear reports whether the day of t in loc is one of the New Year days,
+// December 31 to January 8.
+func IsNewYear(t time.Time, loc *time.Location) bool {
+	_, month, day := t.In(loc).Date()
+	return month == time.December && day == 31 || month == time.January && day <= 8
+}
+
 // Verified reports whether data/holidays.tt has dates for the year of t in
-// loc. Without them no day of that year is a holiday, whatever the date.
+// loc. Without them no movable holiday of that year is known, whatever the
+// date. The New Year is known in every year and verifies none.
 func (c Calendar) Verified(t time.Time, loc *time.Location) bool {
 	year := t.In(loc).Format("2006-")
-	for day := range c {
-		if strings.HasPrefix(day, year) {
+	for day, key := range c {
+		if strings.HasPrefix(day, year) && key != NewYear {
 			return true
 		}
 	}

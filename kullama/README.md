@@ -42,7 +42,7 @@
 
 Ә савыт — [`recipe.yaml`](recipe.yaml): `kullama` исемле kubepkg мета-пакеты,
 бергә эшли торган версияләр җыелмасы. Релиз тамгасы шушы савытка куела:
-`spec.version` тамгадан «v»сыз (`v1.37.3-tatar.1` → `1.37.3-tatar.1`);
+`spec.version` тамгадан «v»сыз (`v1.38.0-tatar.0` → `1.38.0-tatar.0`);
 `release.yml` аларның тигезлеген тикшерә һәм `recipe.yaml`ны релизга беркетә.
 
 - Кластердагы кисәк (тыю вебхугы) — `requires`та, kubepkg аны куя.
@@ -75,7 +75,7 @@ ayda куллама        # латинча: ayda kullama · гарәпчә: ayd
 Моны kubepkg эшли, `ayda` түгел:
 
 ```bash
-kubepkg install kullama@1.37.3-tatar.1          # бөтен савыт
+kubepkg install kullama@1.38.0-tatar.0          # бөтен савыт
 kubepkg plan tatarnetes-freeze@=1.37.2-tatar.1  # бер кисәкне алмаштырсаң, нәрсә үзгәрә
 kubepkg rollback tatarnetes-freeze              # алдагы ревизиягә кайту
 kubepkg history tatarnetes-freeze

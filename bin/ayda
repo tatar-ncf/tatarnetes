@@ -20,7 +20,7 @@ done
 AYDA_HOME="$(cd "$(dirname "$_self")/.." && pwd)"
 LIB="$AYDA_HOME/lib"
 
-for _m in render alif catalog i18n complete dictionary faces phrases teatime calendar finops errors skctl explain kullama; do
+for _m in render alif catalog i18n complete dictionary faces phrases teatime calendar finops errors skctl explain kullama when sabantuy year; do
   # shellcheck source=/dev/null
   . "$LIB/$_m.sh"
 done
@@ -31,9 +31,9 @@ AYDA_BACKEND="${AYDA_BACKEND:-kubectl}"
 # ayda'ның үз версиясе (semver; татар катламы үзгәрешләре) / ayda's own
 # semantic version: MAJOR for breaking changes in the Tatar layer. The
 # release tag (v<Kubernetes>-tatar.<N>) is the dish's: kullama/recipe.yaml.
-AYDA_VERSION="3.1.0"
+AYDA_VERSION="3.2.0"
 
-# ayda_versions — what it is made of: "ayda 3.1.0 · Kubernetes v1.37.3".
+# ayda_versions — what it is made of: "ayda 3.2.0 · Kubernetes v1.38.0".
 ayda_versions() {
   local k8s
   k8s="$(kullama_get ayda.upstream 2>/dev/null)"; k8s="${k8s##*@}"
@@ -167,6 +167,10 @@ _help_tt() {
     ayda ярдәм | сүзлек | версия
     ayda аңлат [төшенчә[.юл]]          татарча kubectl explain (глоссарий)
     ayda куллама                      чыгарылыш савыты: кисәкләр версиясе
+    ayda сабантуй <урнаштыру>…        урнаштырулар чабышы: кемнең кузаклары тизрәк әзер
+         --соңгы (--last)             яңадан җибәрмичә, соңгы җәюне үлчәү
+         --әйе (--yes)                раслау сорамау · -l <селектор> · --timeout=5m
+    ayda ел [2026] [-n мәйдан]        кластерның ел йомгаклары (бары укый)
     ayda шигырь | тукай               классик поэзия
     ayda мәкаль                       халык мәкале
     ayda чәй | сәлам
@@ -205,6 +209,10 @@ _help_en() {
     ayda ярдәм|help · сүзлек · версия|version
     ayda аңлат [term[.path]]          Tatar kubectl explain (glossary)
     ayda куллама|kullama|dish         the release as one dish: component versions
+    ayda сабантуй|sabantuy|race <deployment>…   race deployments: whose pods get Ready first
+         --last (--соңгы)             measure the last rollout, restart nothing
+         --yes (--әйе)                do not ask · -l <selector> · --timeout=5m
+    ayda ел|year [2026] [-n ns]       the cluster's year in review (read-only)
     ayda шигырь (poetry) · мәкаль (proverb) · чәй (tea) · сәлам (hi)
 
   ENV:
@@ -260,7 +268,7 @@ tea_status() {
 
 greet() {
   tat_carpet
-  tat_face_happy
+  if tat_newyear; then tat_face newyear >&2; else tat_face_happy; fi
   printf '%b\n' "  ${TAT_GREEN}${TAT_BOLD}$(t greet.hello)${TAT_RESET}" >&2
   local fest; fest="$(tat_festival)" || fest=""
   [ -n "$fest" ] && printf '%b\n' "  ${TAT_GOLD}${TAT_BOLD}$(t "$fest")${TAT_RESET}" >&2
@@ -287,6 +295,33 @@ run_backend() {
     { ERRTEXT="$("$RUN_BIN" "${RUN_ARGS[@]}" 2>&1 1>&3 3>&-)"; RC=$?; } 3>&1
     [ -n "$ERRTEXT" ] && printf '%s\n' "$ERRTEXT" >&2
   fi
+}
+
+# Нигез юк / the backend's binary is missing
+backend_missing() {
+  {
+    tat_carpet; tat_face_angry
+    printf '%b\n' "  ${TAT_RED}$(t "$AYDA_BACKEND.notfound" "$1")${TAT_RESET}"
+    printf '%s\n' "  $(t "$AYDA_BACKEND.notfound.hint")"
+    tat_carpet
+  } >&2
+  exit 127
+}
+
+# Кластердан сораучы эчке әмерләр / built-ins that ask the cluster: сабантуй, ел.
+# kubectl гына: skctl'да җәю дә, creationTimestamp та юк.
+# kubectl only: skctl has neither rollouts nor creation timestamps.
+run_cluster_builtin() { # function typed-verb ARGS…
+  local fn="$1" typed="$2" rc=0; shift 2
+  if [ "$AYDA_BACKEND" = skctl ]; then
+    printf '%s\n' "$(t skctl.unsupported.verb "$typed")" "$(t skctl.nothing_run)" >&2
+    exit 69
+  fi
+  command -v "$KUBECTL_BIN" >/dev/null 2>&1 || backend_missing "$KUBECTL_BIN"
+  "$fn" "$@" || rc=$?
+  if [ -n "$ERRTEXT" ]; then show_error_footer "$rc" "$ERRTEXT"
+  elif [ "$rc" -eq 0 ] && tat_fun_enabled; then _footer_extras; fi
+  exit "$rc"
 }
 
 # --- Төп агым / main ----------------------------------------------------
@@ -329,6 +364,16 @@ main() {
 
   # Чәй капкасы / tea gate — cluster unreachable during tea (everywhere; AYDA_NO_TEA=1 to skip).
   if tea_now; then show_tea_break; exit 42; fi
+
+  # Сабантуй һәм ел йомгаклары / the race and the year in review.
+  case "$verb" in
+    race) run_cluster_builtin sabantuy_main "$verb" "$@" ;;
+    year) run_cluster_builtin year_main "$verb" "$@" ;;
+  esac
+  case "$(complete_to_cyrl "$verb" сабантуй ел)" in
+    сабантуй) run_cluster_builtin sabantuy_main "$verb" "$@" ;;
+    ел)       run_cluster_builtin year_main "$verb" "$@" ;;
+  esac
 
   # Фигыльне тәрҗемә (латин фолбэк белән) / translate verb (Latin fallback).
   local kverb; kverb="$(resolve_verb "$verb")"
@@ -378,15 +423,7 @@ main() {
 
   tat_dim "🐘 $(t run.translated "$RUN_BIN ${RUN_ARGS[*]}")"
 
-  if ! command -v "$RUN_BIN" >/dev/null 2>&1; then
-    {
-      tat_carpet; tat_face_angry
-      printf '%b\n' "  ${TAT_RED}$(t "$AYDA_BACKEND.notfound" "$RUN_BIN")${TAT_RESET}"
-      printf '%s\n' "  $(t "$AYDA_BACKEND.notfound.hint")"
-      tat_carpet
-    } >&2
-    exit 127
-  fi
+  command -v "$RUN_BIN" >/dev/null 2>&1 || backend_missing "$RUN_BIN"
 
   [ "$AYDA_BACKEND" = kubectl ] && maybe_welcome   # кунакчыллык / hospitality (kubeconfig contexts)
 

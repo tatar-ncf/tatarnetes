@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# shellcheck disable=SC2119,SC2120  # the day argument of tea_windows is optional
 # teatime.sh — Сөтле чәй һәм кыстыбый тәнәфесе / the tea-with-milk break.
 # Көненә берничә тапкыр кластер чәйгә туктый. График көнгә бәйле — детерминистик,
 # шуңа консоль дә, браузер (UI) да бер үк вакытны күрсәтә.
