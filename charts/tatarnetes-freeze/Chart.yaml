@@ -3,5 +3,5 @@ name: tatarnetes-freeze
 description: Change freeze on Tatar holidays (Uraza, Qorban, Sabantuy) and, optionally, the New Year days — a validating admission webhook for namespaces that opt in.
 type: application
 version: 0.2.0
-appVersion: "v1.38.0-tatar.0"  # the Tatarnetes release whose image it runs
+appVersion: "v1.38.0-tatar.1"  # the Tatarnetes release whose image it runs
 home: https://github.com/tatar-ncf/tatarnetes

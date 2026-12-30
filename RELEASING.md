@@ -66,7 +66,7 @@
 | | |
 |---|---|
 | Апстрим | Kubernetes **v1.38.0** (`.upstream-version`) |
-| Киләсе тег | `v1.38.0-tatar.0` (edge: 1.38 минорының беренче татарлаштыруы; алдагысы — `v1.37.3-tatar.1`) |
+| Киләсе тег | `v1.38.0-tatar.1` (алдагысы — `v1.38.0-tatar.0`) |
 | `ayda` | 3.2.0 |
 | Тикшерелгән kubectl | v1.38.0 (чын бинар белән сыналды: фигыльләр һәм аларның эчке әмерләре v1.37.3 белән бер үк; `--help`'та `explain` һәм `top pod` кына үзгәрде) |
 | Kubernetes кластеры | kubectl рәсми рәвештә apiserver'дан бер минорга кадәр аерыла ала: 1.37, 1.38, 1.39 |
@@ -152,7 +152,7 @@ directly. We do not invent; we follow stable upstream, Tatarise it, test, ship.
 | | |
 |---|---|
 | Upstream | Kubernetes **v1.38.0** (`.upstream-version`) |
-| Next tag | `v1.38.0-tatar.0` (edge: the first Tatarisation of the 1.38 minor; the previous one was `v1.37.3-tatar.1`) |
+| Next tag | `v1.38.0-tatar.1` (adds the Cozystack catalog; the previous one was `v1.38.0-tatar.0`) |
 | `ayda` | 3.2.0 |
 | Verified kubectl | v1.38.0 (checked against the real binary: verbs and subcommands identical to v1.37.3; only the `explain` and `top pod` help changed) |
 | Clusters | kubectl's official skew is one minor either way: 1.37, 1.38, 1.39 |
