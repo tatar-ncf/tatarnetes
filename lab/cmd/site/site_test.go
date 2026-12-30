@@ -19,7 +19,7 @@ func TestSection(t *testing.T) {
 }
 
 func TestLink(t *testing.T) {
-	readme, kullama := chapters[0], chapters[5]
+	readme, kullama := chapters[0], chapters[6]
 	for _, c := range []struct {
 		from       chapter
 		dest, want string
@@ -31,7 +31,7 @@ func TestLink(t *testing.T) {
 		{readme, "lib/teatime.sh", repository + "lib/teatime.sh"},
 		{kullama, "recipe.yaml", repository + "kullama/recipe.yaml"},
 		{kullama, "../README.md", "index.html"},
-		{chapters[6], "docs/architecture.md", "tt-architecture.html"},
+		{chapters[7], "docs/architecture.md", "tt-architecture.html"},
 	} {
 		if got := link(c.from, c.dest); got != c.want {
 			t.Errorf("link(%s, %s) = %s, want %s", c.from.Page, c.dest, got, c.want)

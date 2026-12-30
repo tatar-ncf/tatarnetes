@@ -13,12 +13,13 @@ Cozystack is a platform for building clouds, and its tenants order Kubernetes cl
 
 ## Connect the repository
 
-The administrator of the platform connects the repository once. `<version>` is a release of this repository:
+The administrator of the platform connects the repository once:
 
 ```bash
-cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:<version>
-cozypkg add tatarnetes.apps
+cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:v1.38.0-tatar.2
 ```
+
+Then a `Package` offers the applications to the tenants. [INSTALL.md](../INSTALL.md#connect-the-catalog-administrator) has its manifest, what `cozypkg` needs, how to update and remove the catalog, and why `cozypkg add` is not the way to create the package. It also covers clusters without Cozystack.
 
 The three images and the catalog itself are signed with cosign by the workflow `publish.yml`. `index/tatarnetes.yaml` names the identity to expect in the signature.
 
@@ -86,7 +87,7 @@ Headlamp runs in the tenant and asks each user for a token of the cluster. Witho
 kubectl -n tatarnetes create token toolbox
 ```
 
-With an empty `host` Headlamp has only a Service, so it is reached with `kubectl port-forward service/<release> 8080:80` in the tenant's namespace. With a host name it gets an Ingress for HTTPS.
+With an empty `host` Headlamp has only a Service, so an administrator of the platform reaches it with `kubectl port-forward service/<release> 8080:80` in the tenant's namespace. The roles of a tenant do not allow port forwarding. With a host name it gets an Ingress for HTTPS.
 
 Headlamp acts for every visitor with whatever credentials its kubeconfig holds, so it must not get the administrator's. An init container copies the address and the CA of the cluster out of the Secret into a kubeconfig without credentials, and only that file reaches the Headlamp container.
 

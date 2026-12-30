@@ -1,0 +1,89 @@
+name: charts
+
+# Publishes the charts of a released catalog, for people who install with helm
+# on a Kubernetes without Cozystack (INSTALL.md):
+#
+#   gh workflow run charts.yml --ref main -f tag=v1.38.0-tatar.2
+#
+# publish.yml calls it at the end of every release. It takes the charts out of
+# the published and signed catalog, not out of the tree, so it also works for a
+# catalog that was released before this workflow existed.
+#
+# ghcr.io creates a new package as private. Somebody has to make each of them
+# public once, in its settings; the last step fails until then.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version of a published catalog, such as v1.38.0-tatar.2
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.tag }}
+  CATALOG: ghcr.io/tatar-ncf/tatarnetes/catalog
+  CHARTS: ghcr.io/tatar-ncf/charts
+  CATALOG_IDENTITY: https://github.com/tatar-ncf/tatarnetes/.github/workflows/publish.yml@refs/heads/main
+  IDENTITY: https://github.com/tatar-ncf/tatarnetes/.github/workflows/charts.yml@refs/heads/main
+  ISSUER: https://token.actions.githubusercontent.com
+
+jobs:
+  charts:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # the identity that signs
+    steps:
+      - name: Check what was asked for
+        run: |
+          [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+-tatar\.[0-9]+$ ]] || { echo "$VERSION is not a version"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: fluxcd/flux2/action@v2.10.2
+      - uses: sigstore/cosign-installer@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # helm keeps a registry's password in a file of its own unless told otherwise.
+      - run: echo "HELM_REGISTRY_CONFIG=$HOME/.docker/config.json" >> "$GITHUB_ENV"
+      - name: Take the charts out of the signed catalog
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect "$CATALOG:$VERSION" --format '{{.Manifest.Digest}}')
+          cosign verify --certificate-identity "$CATALOG_IDENTITY" --certificate-oidc-issuer "$ISSUER" "$CATALOG@$digest" > /dev/null
+          mkdir -p "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/charts"
+          flux pull artifact "oci://$CATALOG@$digest" --output "$RUNNER_TEMP/catalog"
+          marketplace/tools/charts.sh "$RUNNER_TEMP/catalog" "$VERSION" "$RUNNER_TEMP/charts"
+      - name: Publish and sign them
+        run: |
+          set -euo pipefail
+          for package in "$RUNNER_TEMP"/charts/*.tgz; do
+            chart=$(helm show chart "$package" | sed -n 's/^name: //p')
+            helm push "$package" "oci://$CHARTS"
+            digest=$(docker buildx imagetools inspect "$CHARTS/$chart:${VERSION#v}" --format '{{.Manifest.Digest}}')
+            cosign sign --yes "$CHARTS/$chart@$digest"
+            cosign verify --certificate-identity "$IDENTITY" --certificate-oidc-issuer "$ISSUER" "$CHARTS/$chart@$digest" > /dev/null
+            echo "\`$CHARTS/$chart:${VERSION#v}\` \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Everybody can pull them
+        run: |
+          set -euo pipefail
+          docker logout ghcr.io
+          private=
+          for package in "$RUNNER_TEMP"/charts/*.tgz; do
+            chart=$(helm show chart "$package" | sed -n 's/^name: //p')
+            helm show chart "oci://$CHARTS/$chart" --version "${VERSION#v}" > /dev/null || private="$private $chart"
+          done
+          [ -z "$private" ] || { echo "::error::make these packages public in their settings:$private"; exit 1; }

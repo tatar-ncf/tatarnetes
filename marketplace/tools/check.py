@@ -223,6 +223,10 @@ def main() -> int:
         sys.exit("cozypkg is not in $PATH; set COZYPKG")
     for check in (check_index, check_validate, check_references, check_schemas, check_access):
         check()
+    print("Versions in the installation pages")
+    r = run(sys.executable, "tools/check-docs.py")
+    print(r.stdout + r.stderr, end="")
+    report(r.returncode == 0, "every command names the released version")
     print(f"\n{len(failures)} failed")
     return 1 if failures else 0
 

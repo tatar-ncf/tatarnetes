@@ -175,3 +175,15 @@ jobs:
           cosign verify --certificate-identity "$IDENTITY" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
           echo "\`$ref\` is published and its signature is verified" >>"$GITHUB_STEP_SUMMARY"
+
+  charts:
+    # The same charts for a Kubernetes without Cozystack.
+    needs: [source, catalog]
+    if: needs.source.outputs.tag != 'dev'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/charts.yml
+    with:
+      tag: ${{ inputs.tag }}
