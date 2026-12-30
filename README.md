@@ -431,6 +431,34 @@ kubectl annotate deploy web tatar-ncf.github.io/break-glass="INC-42: payments do
 - To try the freeze on a day that is not a holiday, `--set today=2026-06-20`
   pretends the date is Sabantuy; `tests/e2e-freeze.sh` does this on kind.
 
+### Install in Cozystack
+
+[Cozystack](https://cozystack.io) is a platform for building clouds. Its
+tenants can order Tatarnetes from the catalog for a Kubernetes cluster of
+theirs: the change freeze and a pod with `ayda` go into the cluster, and
+Headlamp with the Tatarnetes plugin runs next to it and asks for a token. The
+administrator connects the repository once:
+
+```bash
+cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:<version>
+cozypkg add tatarnetes.apps
+```
+
+The tenant then names the cluster. Here the calendar is set to Sabantuy, and
+the namespace `shop` has the freeze label:
+
+```console
+$ helm install tatarnetes-demo ./tatarnetes -f platform.yaml --set cluster=tatarnetes --set freeze.today=2026-06-20 --wait
+$ kubectl -n shop scale deployment web --replicas=5
+Error from server (Forbidden): admission webhook "enforce.change-freeze.tatar-ncf.github.io" denied the request: … / Today is Sabantuy: changes in namespace "shop" are frozen. For an emergency, annotate the object with "tatar-ncf.github.io/break-glass" and the reason.
+```
+
+The catalog also has the handbook, five [browser labs](https://tatar-ncf.github.io/tatarnetes/labs/)
+and a workbench that installs everything together:
+[marketplace/README.md](marketplace/README.md).
+
+<!-- TODO ru: Install in Cozystack -->
+
 ### Kullama: the release as one dish
 
 In kullama the meat, the salma and the carrot-and-onion dressing are cooked
