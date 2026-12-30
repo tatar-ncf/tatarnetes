@@ -1,0 +1,177 @@
+name: publish
+# Publishes what the Cozystack catalog installs: three images and the catalog
+# repository as an OCI artifact, each signed with cosign without a stored key.
+#
+#   gh workflow run publish.yml --ref main -f tag=v1.38.0-tatar.1
+#
+# A release runs from main, not from its tag: the ref is a part of the identity
+# in the signature, and marketplace/index/tatarnetes.yaml names one identity for
+# all releases. The tree comes from the tag, after release.yml has published it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (it has to exist), or dev for a test build
+        required: false
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  OWNER: ghcr.io/tatar-ncf
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.pick.outputs.ref }}
+      tag: ${{ steps.pick.outputs.tag }}
+      identity: ${{ steps.pick.outputs.identity }}
+    steps:
+      - id: pick
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          ref=$GITHUB_SHA
+          if [ "$TAG" != dev ]; then
+            [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "not a release tag: $TAG"; exit 1; }
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "a release runs from main, not from $GITHUB_REF"; exit 1; }
+            git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$TAG" >/dev/null ||
+              { echo "there is no tag $TAG"; exit 1; }
+            ref=refs/tags/$TAG
+          fi
+          {
+            echo "ref=$ref"
+            echo "tag=$TAG"
+            echo "identity=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/.github/workflows/publish.yml@$GITHUB_REF"
+          } >>"$GITHUB_OUTPUT"
+
+  images:
+    needs: source
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # the identity that cosign signs with
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: site
+            holds: /usr/share/nginx/html/labs/lab.wasm.gz /usr/share/nginx/html/handbook/index.html
+          - name: headlamp
+            holds: /headlamp/plugins/headlamp-plugin/main.js /headlamp/headlamp-server
+          - name: toolbox
+            holds: /usr/local/bin/kubectl /usr/local/bin/ayda
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.ref }}
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: marketplace/images/${{ matrix.name }}/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.OWNER }}/tatarnetes-${{ matrix.name }}:${{ needs.source.outputs.tag }}
+          provenance: true
+          sbom: true
+      - name: Sign and verify
+        env:
+          REF: ${{ env.OWNER }}/tatarnetes-${{ matrix.name }}@${{ steps.build.outputs.digest }}
+          IDENTITY: ${{ needs.source.outputs.identity }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$REF"
+          cosign verify --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" >/dev/null
+      - name: The image holds what the chart runs
+        env:
+          REF: ${{ env.OWNER }}/tatarnetes-${{ matrix.name }}@${{ steps.build.outputs.digest }}
+          HOLDS: ${{ matrix.holds }}
+        run: |
+          set -euo pipefail
+          for platform in linux/amd64 linux/arm64; do
+            for file in $HOLDS; do
+              docker run --rm --platform "$platform" --entrypoint sh "$REF" -c "test -s $file" ||
+                { echo "$platform has no $file"; exit 1; }
+            done
+          done
+      - name: Hand over the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "tatarnetes-${{ matrix.name }} $DIGEST" >digest-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.name }}
+          path: digest-${{ matrix.name }}
+
+  catalog:
+    needs: [source, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      TAG: ${{ needs.source.outputs.tag }}
+      IDENTITY: ${{ needs.source.outputs.identity }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.source.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+      - uses: azure/setup-helm@v4
+      - uses: fluxcd/flux2/action@v2.10.2
+      - uses: ./.github/actions/cozypkg
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@v3
+      - name: Check
+        run: python3 marketplace/tools/check.py
+      - name: Stage with the digests of the images
+        run: |
+          set -euo pipefail
+          cat "$RUNNER_TEMP"/digests/digest-* >"$RUNNER_TEMP/digests.txt"
+          marketplace/tools/stage.sh "$RUNNER_TEMP/catalog" "$TAG" "$RUNNER_TEMP/digests.txt"
+          cozypkg validate "$RUNNER_TEMP/catalog/tatarnetes"
+      - name: Sign the webhook's image, which release.yml has built
+        if: needs.source.outputs.tag != 'dev'
+        run: |
+          set -euo pipefail
+          image=$OWNER/tatarnetes-freeze
+          tag=$(sed -n 's/^appVersion: *"\([^"]*\)".*/\1/p' charts/tatarnetes-freeze/Chart.yaml)
+          digest=$(docker buildx imagetools inspect "$image:$tag" --format '{{.Manifest.Digest}}')
+          cosign sign --yes "$image@$digest"
+      - name: Publish and sign
+        run: |
+          set -euo pipefail
+          ref=$OWNER/tatarnetes/catalog:$TAG
+          cozypkg push "oci://$ref" --path "$RUNNER_TEMP/catalog/tatarnetes" \
+            --source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --revision "$TAG@sha1:$(git rev-parse HEAD)"
+          cosign sign --yes "$ref"
+          cosign verify --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
+          echo "\`$ref\` is published and its signature is verified" >>"$GITHUB_STEP_SUMMARY"

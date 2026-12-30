@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Chart Values",
+  "type": "object",
+  "$comment": "The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.",
+  "properties": {
+    "host": {
+      "description": "Host name to serve the pages at, over HTTPS. Without one the application has only a Service.",
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$",
+      "default": ""
+    },
+    "replicas": {
+      "description": "Number of replicas.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 1
+    }
+  }
+}

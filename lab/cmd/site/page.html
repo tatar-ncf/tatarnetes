@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Tatarnetes handbook</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header>
+<a class="home" href="../index.html"><img src="../logo.svg" width="32" height="32" alt="">Tatarnetes</a>
+<nav aria-label="Site"><a href="index.html" aria-current="true">Handbook</a> <a href="../labs/index.html">Labs</a> <a href="https://github.com/tatar-ncf/tatarnetes">GitHub</a></nav>
+</header>
+<div class="columns">
+<nav class="chapters" aria-label="Chapters">
+<ul>
+{{- $page := .Page}}
+{{- range .Chapters}}
+<li><a href="{{.Page}}" lang="{{.Lang}}"{{if eq .Page $page}} aria-current="page"{{end}}>{{.Title}}</a></li>
+{{- end}}
+</ul>
+</nav>
+<main>
+{{.Body}}
+</main>
+</div>
+</body>
+</html>

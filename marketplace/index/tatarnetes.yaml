@@ -1,0 +1,15 @@
+name: tatarnetes
+ociRef: oci://ghcr.io/tatar-ncf/tatarnetes/catalog
+version: v1.38.0-tatar.1
+description: A Tatar edition for tenant Kubernetes clusters with a holiday change freeze, ayda, Headlamp, a handbook and browser labs
+homepage: https://github.com/tatar-ncf/tatarnetes
+maintainer: tym83
+tags:
+  - kubernetes
+  - admission-webhook
+  - headlamp
+  - education
+  - tatar
+signing:
+  identity: https://github.com/tatar-ncf/tatarnetes/.github/workflows/publish.yml@refs/heads/main
+  issuer: https://token.actions.githubusercontent.com

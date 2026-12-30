@@ -1,0 +1,13 @@
+deployments
+deployments.spec
+deployments.spec.replicas
+deploy.spec.strategy
+pods.spec.containers
+pods.spec.containers.readinessProbe.httpGet.port
+deployments.metadata.labels
+pods.spec.dnsPolicy
+pods.spec.volumes
+services.spec.ports
+configmaps
+namespaces
+nodes.status

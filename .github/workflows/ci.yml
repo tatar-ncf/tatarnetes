@@ -12,7 +12,8 @@ jobs:
       # shellcheck ubuntu-latest'та инде бар / preinstalled on ubuntu-latest
       - run: |
           shellcheck -x bin/ayda bin/kubectl-ayda bin/kubectl_complete-ayda lib/*.sh \
-            install.sh scripts/*.sh tests/unit.sh tests/e2e-freeze.sh completion/ayda.bash
+            install.sh scripts/*.sh tests/unit.sh tests/e2e-freeze.sh completion/ayda.bash \
+            marketplace/tools/*.sh
 
   unit:
     runs-on: ubuntu-latest
@@ -120,3 +121,35 @@ jobs:
           grep -q 'serviceAccountName: t' /tmp/plain.yaml
       - name: image builds
         run: docker build -f freeze/Dockerfile -t tatarnetes-freeze:ci .
+
+  lab:
+    # The browser labs: the shell next to bash, every answer of the course, and
+    # the pages in a headless browser.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: lab/go.mod
+          cache-dependency-path: lab/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make -C lab test
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: lab/e2e
+      - run: make -C lab e2e
+
+  catalog:
+    # The repository of the Cozystack catalog.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - uses: ./.github/actions/cozypkg
+      - run: python3 marketplace/tools/check.py
+      - name: The images build
+        run: |
+          for image in site headlamp toolbox; do
+            docker build -f "marketplace/images/$image/Dockerfile" -t "tatarnetes-$image:ci" .
+          done

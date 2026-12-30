@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tatarnetes-rd
+description: "The application definitions of the Tatarnetes repository"
+type: application
+version: 0.1.0

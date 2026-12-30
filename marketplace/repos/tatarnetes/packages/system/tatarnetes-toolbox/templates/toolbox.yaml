@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: toolbox
+  labels: {{- include "toolbox.labels" . | nindent 4 }}
+---
+# Rights in all namespaces, but only those of the role: view reads no secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: tatarnetes-toolbox-{{ .Values.role }}
+  labels: {{- include "toolbox.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Values.role }}
+subjects:
+  - {kind: ServiceAccount, name: toolbox, namespace: {{ .Release.Namespace }}}
+---
+# view, edit and admin say nothing about nodes, which ayda and Headlamp list.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tatarnetes-toolbox-nodes
+  labels: {{- include "toolbox.labels" . | nindent 4 }}
+rules:
+  - {apiGroups: [""], resources: [nodes], verbs: [get, list, watch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: tatarnetes-toolbox-nodes
+  labels: {{- include "toolbox.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tatarnetes-toolbox-nodes
+subjects:
+  - {kind: ServiceAccount, name: toolbox, namespace: {{ .Release.Namespace }}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toolbox
+  labels: {{- include "toolbox.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "toolbox.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "toolbox.selector" . | nindent 8 }}
+    spec:
+      serviceAccountName: toolbox
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: toolbox
+          image: {{ .Files.Get "images/toolbox.tag" | trim | quote }}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: home, mountPath: /home/ayda}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: home, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}

@@ -4,3 +4,9 @@
 /tmp/
 # UI аерым репозиторийда яши / UI lives in tatar-ncf/tatarnetes-ui
 ui/
+# сайт җыю калдыклары / what building the site leaves behind
+/_site/
+/lab/lab.wasm
+/lab/e2e/node_modules/
+/lab/e2e/test-results/
+/marketplace/_out/

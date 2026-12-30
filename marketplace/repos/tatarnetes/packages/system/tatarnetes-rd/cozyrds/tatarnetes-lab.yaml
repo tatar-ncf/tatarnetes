@@ -1,0 +1,48 @@
+# Made by tools/gen-appdefs.py from appdefs.yaml and the chart's schema and logo.
+apiVersion: cozystack.io/v1alpha1
+kind: ApplicationDefinition
+metadata:
+  name: tatarnetes-lab
+spec:
+  application:
+    kind: TatarnetesLab
+    plural: tatarneteslabs
+    singular: tatarneteslab
+    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"Chart Values","type":"object","$comment":"The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.","properties":{"host":{"description":"Host name to serve the pages at, over HTTPS. Without one the application has only a Service.","type":"string","maxLength":253,"pattern":"^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$","default":""},"replicas":{"description":"Number of replicas.","type":"integer","minimum":0,"maximum":10,"default":1}}}'
+  release:
+    prefix: tatarnetes-lab-
+    labels:
+      sharding.fluxcd.io/key: tenants
+    chartRef:
+      kind: ExternalArtifact
+      name: tatarnetes-apps-default-tatarnetes-lab
+      namespace: cozy-system
+  dashboard:
+    category: Tatarnetes
+    singular: Tatarnetes Lab
+    plural: Tatarnetes Labs
+    description: Five browser exercises with ayda and the change freeze on a simulated cluster
+    tags:
+    - education
+    - workshop
+    - tatar
+    weight: 30
+    icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNjAiIGhlaWdodD0iMjYwIiB2aWV3Qm94PSIwIDAgMjYwIDI2MCI+CiAgPHRpdGxlPlRhdGFybmV0ZXMgLyDQotCw0YLQsNGA0L3QtdGC0LXRgTwvdGl0bGU+CiAgPCEtLSBrOHMg0YjRgtGD0YDQstCw0LvRiyDRgtCw0YLQsNGA0YfQsDog0pfQuNC00LUg0L/QvtGH0LzQsNC6ICsg0YLSr9Cx05nRgtOZ0LkgKyDRjdGH0L/QvtGH0LzQsNC6INKv0LfTmdC6IC0tPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJncm4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWY4YTRjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTI2OTNhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KCiAgPCEtLSDSltC40LTQtSDQv9C+0YfQvNCw0LogLyBoZXB0YWdvbiAoS3ViZXJuZXRlcyB3aGVlbCksIGdvbGQgcmltIC0tPgogIDxwb2x5Z29uIHBvaW50cz0iMTMwLDQwIDIwMC40LDczLjkgMjE3LjcsMTUwIDE2OS4xLDIxMS4xIDkwLjksMjExLjEgNDIuMywxNTAgNTkuNiw3My45IgogICAgICAgICAgIGZpbGw9InVybCgjZ3JuKSIgc3Ryb2tlPSIjZTNhODFhIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KCiAgPCEtLSDQqNGC0YPRgNCy0LDQuyDRgdC/0LjRhtCw0LvQsNGA0YsgLyBoZWxtIHNwb2tlcyAtLT4KICA8ZyBzdHJva2U9IiNmYmY2ZTkiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSIxMzAiIHkxPSIxMzAiIHgyPSIxMzAiIHkyPSI4MiIvPgogICAgPGxpbmUgeDE9IjEzMCIgeTE9IjEzMCIgeDI9IjE3NS4zIiB5Mj0iMTAzLjgiLz4KICAgIDxsaW5lIHgxPSIxMzAiIHkxPSIxMzAiIHgyPSIxODYuNSIgeTI9IjE1Mi45Ii8+CiAgICA8bGluZSB4MT0iMTMwIiB5MT0iMTMwIiB4Mj0iMTU1LjIiIHkyPSIxOTIuMyIvPgogICAgPGxpbmUgeDE9IjEzMCIgeTE9IjEzMCIgeDI9IjEwNC44IiB5Mj0iMTkyLjMiLz4KICAgIDxsaW5lIHgxPSIxMzAiIHkxPSIxMzAiIHgyPSI3My41IiB5Mj0iMTUyLjkiLz4KICAgIDxsaW5lIHgxPSIxMzAiIHkxPSIxMzAiIHgyPSI4NC43IiB5Mj0iMTAzLjgiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMTMwIiBjeT0iMTMwIiByPSIzMCIgZmlsbD0iIzEyNjkzYSIgc3Ryb2tlPSIjZmJmNmU5IiBzdHJva2Utd2lkdGg9IjYiLz4KCiAgPCEtLSDQrdGH0L/QvtGH0LzQsNC6IC8gZWNocG9jaG1hayB0cmlhbmdsZSBpbiB0aGUgaHViIC0tPgogIDxwb2x5Z29uIHBvaW50cz0iMTMwLDExMyAxNDUsMTQwIDExNSwxNDAiIGZpbGw9IiNlM2E4MWEiIHN0cm9rZT0iI2ZiZjZlOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CgogIDwhLS0g0KLSr9Cx05nRgtOZ0LkgLyBza3VsbGNhcCBjcm93bmluZyB0aGUgd2hlZWwgKHRhbGxlciBkb21lICsgdGFzc2VsIGtub2IpIC0tPgogIDxwYXRoIGQ9Ik05MCA0NCBRMTMwIDAgMTcwIDQ0IFExMzAgMjggOTAgNDQgWiIgZmlsbD0iI2QyMWYyYSIgc3Ryb2tlPSIjOWMxNDFkIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNOTAgNDQgUTEzMCA1OCAxNzAgNDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UzYTgxYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPGNpcmNsZSBjeD0iMTMwIiBjeT0iMTAiIHI9IjYuNSIgZmlsbD0iI2UzYTgxYSIgc3Ryb2tlPSIjOWMxNDFkIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iNTAiIGZpbGw9IiNmYmY2ZTkiIHN0cm9rZT0iI2UzYTgxYSIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPHBhdGggZD0iTTE3NiAxODQgTDE5MiAyMDAgTDE3NiAyMTYgTTIwMCAyMTggSDIyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTI2OTNhIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K
+    keysOrder:
+    - - apiVersion
+    - - kind
+    - - metadata
+    - - metadata
+      - name
+    - - spec
+      - host
+    - - spec
+      - replicas
+  services:
+    exclude: []
+    include: &id001
+    - resourceNames:
+      - tatarnetes-lab-{{ .name }}
+  ingresses:
+    exclude: []
+    include: *id001
