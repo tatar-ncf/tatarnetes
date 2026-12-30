@@ -19,7 +19,7 @@ spec:
       namespace: cozy-system
     waitStrategy: legacy
   dashboard:
-    category: Tatarnetes
+    category: Kubernetes Distributions
     singular: Tatarnetes
     plural: Tatarnetes
     description: A Tatar edition for a tenant Kubernetes cluster with a holiday change freeze, ayda and Headlamp

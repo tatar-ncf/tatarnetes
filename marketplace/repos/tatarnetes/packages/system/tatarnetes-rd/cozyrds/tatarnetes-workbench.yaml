@@ -19,7 +19,7 @@ spec:
       namespace: cozy-system
     waitStrategy: legacy
   dashboard:
-    category: Tatarnetes
+    category: Kubernetes Distributions
     singular: Tatarnetes Workbench
     plural: Tatarnetes Workbenches
     description: Tatarnetes for a cluster, its handbook and its labs installed as one application

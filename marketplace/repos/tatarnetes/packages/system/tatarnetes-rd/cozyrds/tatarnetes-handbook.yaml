@@ -18,7 +18,7 @@ spec:
       name: tatarnetes-apps-default-tatarnetes-handbook
       namespace: cozy-system
   dashboard:
-    category: Tatarnetes
+    category: Kubernetes Distributions
     singular: Tatarnetes Handbook
     plural: Tatarnetes Handbooks
     description: The Tatarnetes handbook in English and Tatar, with the glossary of Kubernetes

@@ -4,7 +4,7 @@
 packageSource: tatarnetes.apps
 variant: default
 artifactNamespace: cozy-system
-category: Tatarnetes
+category: Kubernetes Distributions
 
 apps:
   - component: tatarnetes
