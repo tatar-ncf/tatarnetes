@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tatarnetes labs</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<header>
+<a class="home" href="../index.html"><img src="../logo.svg" width="32" height="32" alt="">Tatarnetes</a>
+<nav aria-label="Site"><a href="../handbook/index.html">Handbook</a> <a href="index.html" aria-current="page">Labs</a> <a href="https://github.com/tatar-ncf/tatarnetes">GitHub</a></nav>
+</header>
+<div class="lab">
+<nav aria-label="Exercises"><ol id="exercises"></ol></nav>
+<main>
+<h1 id="title">Loading the cluster</h1>
+<p id="goal"></p>
+<ol id="steps"></ol>
+</main>
+<section class="work" aria-label="Workplace">
+<div id="editor" hidden>
+<label for="file" id="filename"></label>
+<textarea id="file" spellcheck="false" autocapitalize="off" autocomplete="off" rows="16"></textarea>
+</div>
+<div id="screen" role="log" aria-label="Terminal output" tabindex="0"></div>
+<form id="prompt">
+<label for="line">$</label>
+<input id="line" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Command" disabled>
+<button id="complete" type="button" tabindex="-1" disabled>Tab</button>
+<button id="enter" type="submit" disabled>Run</button>
+</form>
+<p id="candidates" aria-live="polite"></p>
+<div class="verdict">
+<button id="check" type="button" disabled>Check</button>
+<button id="reset" type="button" disabled>Start over</button>
+<p id="result" role="status"></p>
+</div>
+</section>
+</div>
+<footer>
+<p>The terminal runs the scripts of <code>ayda</code> and the change-freeze webhook of this project, compiled for the browser. The cluster is a simulation: an API, a deployment controller, one node called tatar-1, a kubectl that knows the verbs of the exercises, and a clock that stands still while you think. <code>sleep 10</code> lets ten seconds pass.</p>
+</footer>
+</body>
+</html>
