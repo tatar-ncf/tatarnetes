@@ -27,10 +27,10 @@ metadata:
     kubepkg.dev/description: "Куллама: Tatarnetes components at versions that work together"
     kubepkg.dev/home: https://github.com/tatar-ncf/tatarnetes
     kullama.tatar-ncf.github.io/ingredients: "ayda tatarnetes-freeze tatarnetes-ui tataros kuberoot"
-    kullama.tatar-ncf.github.io/ayda: "v1.38.0-tatar.1"
+    kullama.tatar-ncf.github.io/ayda: "v1.38.0-tatar.2"
     kullama.tatar-ncf.github.io/ayda.repo: "tatar-ncf/tatarnetes"
     kullama.tatar-ncf.github.io/ayda.upstream: "kubernetes/kubernetes@v1.38.0"
-    kullama.tatar-ncf.github.io/tatarnetes-freeze: "v1.38.0-tatar.1"
+    kullama.tatar-ncf.github.io/tatarnetes-freeze: "v1.38.0-tatar.2"
     kullama.tatar-ncf.github.io/tatarnetes-freeze.repo: "tatar-ncf/tatarnetes"
     kullama.tatar-ncf.github.io/tatarnetes-ui: "v7.14.0-tatar.2"
     kullama.tatar-ncf.github.io/tatarnetes-ui.repo: "tatar-ncf/tatarnetes-ui"
@@ -41,11 +41,11 @@ metadata:
     kullama.tatar-ncf.github.io/kuberoot: "v0.2.0"
     kullama.tatar-ncf.github.io/kuberoot.repo: "kuberoot-dev/kuberoot"
 spec:
-  version: 1.38.0-tatar.1
+  version: 1.38.0-tatar.2
   build: 1
   package:
     variants:
       - name: default
         requires:
           # Тыю вебхугы шул ук чыгарылыштан / the change freeze of this release.
-          - {package: tatarnetes-freeze, version: "=1.38.0-tatar.1"}
+          - {package: tatarnetes-freeze, version: "=1.38.0-tatar.2"}

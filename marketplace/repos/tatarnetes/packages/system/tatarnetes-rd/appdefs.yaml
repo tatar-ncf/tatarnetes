@@ -8,6 +8,7 @@ category: Tatarnetes
 
 apps:
   - component: tatarnetes
+    makesReleases: true
     kind: Tatarnetes
     singular: Tatarnetes
     plural: Tatarnetes
@@ -32,6 +33,7 @@ apps:
     tags: [education, workshop, tatar]
     weight: 30
   - component: tatarnetes-workbench
+    makesReleases: true
     kind: TatarnetesWorkbench
     singular: Tatarnetes Workbench
     plural: Tatarnetes Workbenches
