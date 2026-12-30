@@ -1,3 +1,5 @@
+[Русская версия](README.ru.md)
+
 # Tatarnetes in Cozystack
 
 Cozystack is a platform for building clouds, and its tenants order Kubernetes clusters from a catalog. This directory adds Tatarnetes to that catalog: a tenant names one of its clusters and gets the holiday change freeze, `ayda` and Headlamp with the Tatarnetes plugin for it.

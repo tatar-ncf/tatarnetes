@@ -48,6 +48,7 @@ var chapters = []chapter{
 	{"tt.html", "Татарнетес", "tt", "README.md", tatar},
 	{"tt-architecture.html", "Архитектура", "tt", "docs/architecture.md", tatar},
 	{"tt-kullama.html", "Куллама", "tt", "kullama/README.md", tatar},
+	{"ru-cozystack.html", "Установка в Cozystack", "ru", "marketplace/README.ru.md", ""},
 }
 
 //go:embed page.html

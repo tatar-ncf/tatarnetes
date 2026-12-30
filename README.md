@@ -283,7 +283,7 @@ Tatar dishes, and lines of the classic poet Gabdulla Tukay.
 - **Living output** — on success a happy skullcap face praises Tatarstan; on error
   an angry face and a gentle Tatar scolding. In between: Tukay verses and dishes.
 - **Tea breaks** — several times a day the cluster stops for tea-with-milk and
-  kыstybyй. Don't knock then — let us drink our tea! 🍵
+  kystybyj. Don't knock then — let us drink our tea! 🍵
 - **Dashboard (UI)** — on a Tatar-carpet background, in national colours.
 
 ### Install
@@ -456,8 +456,6 @@ Error from server (Forbidden): admission webhook "enforce.change-freeze.tatar-nc
 The catalog also has the handbook, five [browser labs](https://tatar-ncf.github.io/tatarnetes/labs/)
 and a workbench that installs everything together:
 [marketplace/README.md](marketplace/README.md).
-
-<!-- TODO ru: Install in Cozystack -->
 
 ### Kullama: the release as one dish
 
