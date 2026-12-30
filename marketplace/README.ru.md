@@ -13,12 +13,21 @@ Cozystack — платформа для построения облаков. Е�
 
 ## Подключить репозиторий
 
-Репозиторий один раз подключает администратор платформы. Вместо `<version>` подставьте номер релиза этого репозитория:
+Репозиторий один раз подключает администратор платформы:
 
 ```bash
-cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:<version>
-cozypkg add tatarnetes.apps
+cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:v1.38.0-tatar.2
+kubectl apply -f - <<EOF
+apiVersion: cozystack.io/v1alpha1
+kind: Package
+metadata:
+  name: tatarnetes.apps
+spec:
+  variant: default
+EOF
 ```
+
+Для команды `tap` нужна программа `flux`. Заказывать приложения из подключённого каталога может роль `super-admin` тенанта. Как установить обе программы и чего ждать от `cozypkg add`, рассказывает [инструкция по установке](../INSTALL.ru.md).
 
 Три образа и сам каталог подписывает с помощью cosign workflow `publish.yml`. Чьей должна быть подпись, указано в файле `index/tatarnetes.yaml`.
 
