@@ -31,7 +31,8 @@ them.
 - Cozystack 1.7.1 or later. Earlier versions cannot connect a catalog this way.
   The commands on this page ran on 1.8.1.
 - To connect the catalog, a kubeconfig of the platform's administrator. To order
-  from it, access to a tenant is enough.
+  from it, the kubeconfig of a tenant, or the role `super-admin` in it. The role
+  `admin` covers only the applications that come with Cozystack.
 - For the application Tatarnetes, a Kubernetes cluster that the tenant has
   ordered in Cozystack (the application `Kubernetes`). The handbook and the lab
   need no cluster.
@@ -114,17 +115,19 @@ EOF
 kubectl wait package/tatarnetes.apps --for=condition=Ready --timeout=5m
 ```
 
-The four applications are registered shortly after that:
+The API server of Cozystack then restarts to learn the new kinds, which takes up
+to three minutes. Wait until it lists them and the restart is over:
 
 ```bash
-kubectl get applicationdefinitions | grep tatarnetes
+until kubectl api-resources --api-group=apps.cozystack.io 2>/dev/null | grep tatarnetes; do sleep 5; done
+kubectl -n cozy-system rollout status deployment/cozystack-api
 ```
 
 ```text
-tatarnetes                12s
-tatarnetes-handbook       12s
-tatarnetes-lab            12s
-tatarnetes-workbench      12s
+tatarnetesclusters          apps.cozystack.io/v1alpha1   true   Tatarnetes
+tatarneteshandbooks         apps.cozystack.io/v1alpha1   true   TatarnetesHandbook
+tatarneteslabs              apps.cozystack.io/v1alpha1   true   TatarnetesLab
+tatarnetesworkbenches       apps.cozystack.io/v1alpha1   true   TatarnetesWorkbench
 ```
 
 **Do not press Enter through the questions of `cozypkg add`.** The output above
@@ -212,18 +215,24 @@ kubectl -n tenant-example get tenantsecret kubernetes-apps-admin-kubeconfig \
   -o go-template='{{index .data "admin.conf" | base64decode}}' > apps.kubeconfig
 ```
 
-On Cozystack 1.7, write `secret` instead of `tenantsecret`. Then go to
+Then go to
 [Try the change freeze](#try-the-change-freeze) and run its commands with
 `export KUBECONFIG=$PWD/apps.kubeconfig`.
 
 ### Open Headlamp, the handbook and the lab
 
-They run in the tenant, not in the cluster `apps`. Forward a port with the
-kubeconfig of the tenant and open <http://localhost:8080>:
+They run in the tenant, not in the cluster `apps`. Give each a name of its own,
+which has to point to the ingress of your tenant. The administrator knows which
+names do:
 
 ```bash
-kubectl -n tenant-example port-forward service/tatarnetes-demo 8080:80
+kubectl -n tenant-example patch tatarnetesclusters demo --type merge -p '{"spec":{"host":"tatarnetes.example.org"}}'
+kubectl -n tenant-example patch tatarneteslabs demo --type merge -p '{"spec":{"host":"lab.example.org"}}'
 ```
+
+They get certificates from cert-manager and are then at
+<https://tatarnetes.example.org> and <https://lab.example.org>. The handbook takes
+a `host` in the same way.
 
 Headlamp asks for a token of the cluster `apps`. This one has the rights of the
 toolbox, which by default may look at everything except Secrets:
@@ -232,11 +241,15 @@ toolbox, which by default may look at everything except Secrets:
 kubectl --kubeconfig apps.kubeconfig -n tatarnetes create token toolbox
 ```
 
-The Services of the sites are `tatarnetes-handbook-demo` and
-`tatarnetes-lab-demo`. To publish one of the three under a name of its own, set
-`host: tatarnetes.example.org` in its `spec`. It then gets an Ingress and a
-certificate from cert-manager, and the name has to point to the ingress of the
-tenant.
+Without a name, only an administrator of the platform can look at these pages,
+because the roles of a tenant do not include port forwarding:
+
+```bash
+kubectl -n tenant-example port-forward service/tatarnetes-demo 8080:80
+```
+
+Headlamp is then at <http://localhost:8080>. The Services of the sites are
+`tatarnetes-handbook-demo` and `tatarnetes-lab-demo`.
 
 ### Update
 
@@ -430,8 +443,15 @@ To remove it, delete `~/.local/bin/ayda` and `~/.local/share/tatarnetes`.
 **`cozypkg add` asks about Keycloak or another package you did not order.**
 Press Ctrl-C and create the `Package` from the manifest above. If you have
 answered the questions already, `kubectl get packages` shows what was created.
-Remove what your platform did not have before with `cozypkg del`, for example
-`cozypkg del cozystack.keycloak-operator cozystack.keycloak`.
+Delete what your platform did not have before, for example:
+
+```bash
+kubectl delete packages.cozystack.io cozystack.keycloak-operator cozystack.keycloak
+```
+
+Do not use `cozypkg del` for this. It also deletes every package that names
+Keycloak as a dependency, and one of them is `cozystack.cozystack-engine`, the
+core of the platform.
 
 **The catalog is connected, but the applications do not appear.** Look at the
 download, the catalog and the package, in this order:
@@ -445,16 +465,31 @@ kubectl get package tatarnetes.apps
 The first one that is not `True` in the column `READY` says why in `STATUS`. If
 the package does not exist, only `tap` has run: create the `Package`.
 
-**The order does not become ready.** The reason is in the `HelmRelease` that
-Cozystack made from it:
+**`kubectl apply` answers `no matches for kind` or `the backend attempted to
+redirect this request`.** The API server of Cozystack is restarting, which it
+does whenever applications are added or removed. Try again after a few minutes.
+
+**An order is refused with `Forbidden`.** Your role in the tenant is not enough. The
+role `admin` covers only the applications that come with Cozystack; ask for
+`super-admin`, or use the kubeconfig of the tenant.
+
+**The order does not become ready.** Its conditions say why:
+
+```bash
+kubectl -n tenant-example get tatarnetesclusters demo -o jsonpath='{range .status.conditions[*]}{.type}={.status}: {.message}{"\n"}{end}'
+```
+
+**The order is ready, but nothing appears in the cluster.** Check the name in
+`cluster`. A wrong name does not make the order fail. An administrator sees the
+reason in the list of releases:
 
 ```bash
 kubectl -n tenant-example get helmreleases
 ```
 
-If the message says that the Secret `kubernetes-apps-admin-kubeconfig` is not
-found, `cluster` names a cluster that this tenant does not have, or one that is
-still being created.
+```text
+could not get KubeConfig secret 'tenant-example/kubernetes-apps-admin-kubeconfig'
+```
 
 **The freeze lets every change through.** It acts only on a holiday, or on the
 day given as `today`, and only in namespaces with its label. Check the label and
