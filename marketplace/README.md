@@ -13,12 +13,13 @@ Cozystack is a platform for building clouds, and its tenants order Kubernetes cl
 
 ## Connect the repository
 
-The administrator of the platform connects the repository once. `<version>` is a release of this repository:
+The administrator of the platform connects the repository once:
 
 ```bash
-cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:<version>
-cozypkg add tatarnetes.apps
+cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:v1.38.0-tatar.2
 ```
+
+Then a `Package` offers the applications to the tenants. [INSTALL.md](../INSTALL.md#connect-the-catalog-administrator) has its manifest, what `cozypkg` needs, how to update and remove the catalog, and why `cozypkg add` is not the way to create the package. It also covers clusters without Cozystack.
 
 The three images and the catalog itself are signed with cosign by the workflow `publish.yml`. `index/tatarnetes.yaml` names the identity to expect in the signature.
 

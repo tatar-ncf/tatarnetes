@@ -40,7 +40,8 @@ type chapter struct {
 
 var chapters = []chapter{
 	{indexPage, "Tatarnetes", "en", "README.md", english},
-	{"cozystack.html", "Install in Cozystack", "en", "marketplace/README.md", ""},
+	{"install.html", "Install", "en", "INSTALL.md", ""},
+	{"cozystack.html", "The Cozystack catalog", "en", "marketplace/README.md", ""},
 	{"commands.html", "Command dictionary", "en", "docs/commands.md", ""},
 	{"terminology.html", "Glossary", "en", "docs/terminology.tt.md", ""},
 	{"architecture.html", "Architecture", "en", "docs/architecture.md", english},

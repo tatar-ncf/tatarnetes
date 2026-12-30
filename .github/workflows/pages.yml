@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: [lab/**, bin/**, lib/**, data/**, locale/**, kullama/**, freeze/**, docs/**, brand/**, README.md, marketplace/README.md, marketplace/README.ru.md, .github/workflows/pages.yml]
+    paths: [lab/**, bin/**, lib/**, data/**, locale/**, kullama/**, freeze/**, docs/**, brand/**, README.md, INSTALL.md, marketplace/README.md, marketplace/README.ru.md, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:

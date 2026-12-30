@@ -13,7 +13,7 @@
 [![Made for](https://img.shields.io/badge/%D0%91%D3%A9%D0%B5%D0%BA%20%D1%82%D0%B0%D1%82%D0%B0%D1%80%20%D1%85%D0%B0%D0%BB%D0%BA%D1%8B%D0%BD%D0%B0-d21f2a)](LICENSE)
 [![Tea breaks](https://img.shields.io/badge/%F0%9F%8D%B5%20tea%20breaks-3%2Fday-e3a81a)](lib/teatime.sh)
 
-[Татарча](#татарча) · [English](#english) · [Сүзлек / Dictionary](docs/commands.md)
+[Татарча](#татарча) · [English](#english) · [Урнаштыру / Install](INSTALL.md) · [Сүзлек / Dictionary](docs/commands.md)
 
 <img src="docs/media/console-tour.gif" width="640" alt="Tatarnetes console tour" />
 
@@ -288,6 +288,10 @@ Tatar dishes, and lines of the classic poet Gabdulla Tukay.
 
 ### Install
 
+[INSTALL.md](INSTALL.md) has everything in one place: `ayda` on your computer, the
+change freeze and Headlamp on any Kubernetes, and the applications in Cozystack.
+To run `ayda` from a clone:
+
 ```bash
 git clone https://github.com/tatar-ncf/tatarnetes.git
 cd tatarnetes && ./install.sh
@@ -440,9 +444,10 @@ Headlamp with the Tatarnetes plugin runs next to it and asks for a token. The
 administrator connects the repository once:
 
 ```bash
-cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:<version>
-cozypkg add tatarnetes.apps
+cozypkg tap oci://ghcr.io/tatar-ncf/tatarnetes/catalog:v1.38.0-tatar.2
 ```
+
+and creates a `Package`, as [INSTALL.md](INSTALL.md#connect-the-catalog-administrator) shows.
 
 The tenant then names the cluster. Here the calendar is set to Sabantuy, and
 the namespace `shop` has the freeze label:
