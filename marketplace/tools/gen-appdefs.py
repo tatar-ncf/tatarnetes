@@ -57,6 +57,12 @@ def definition(spec: dict, app: dict) -> dict:
                     "name": artifact_name(spec["packageSource"], spec["variant"], name),
                     "namespace": spec["artifactNamespace"],
                 },
+                # Helm's legacy strategy waits for workloads and not for HelmReleases. The
+                # default one waits for both, and then a few orders at a time hold every
+                # worker of helm-controller, and the releases they wait for never start.
+                # healthCheckExprs do not help: a release not yet started counts as in
+                # progress whatever the expression says (seen with helm-controller 1.5.0).
+                **({"waitStrategy": "legacy"} if app.get("makesReleases") else {}),
             },
             "dashboard": {
                 "category": spec["category"],

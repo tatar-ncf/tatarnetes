@@ -17,6 +17,7 @@ spec:
       kind: ExternalArtifact
       name: tatarnetes-apps-default-tatarnetes
       namespace: cozy-system
+    waitStrategy: legacy
   dashboard:
     category: Tatarnetes
     singular: Tatarnetes
