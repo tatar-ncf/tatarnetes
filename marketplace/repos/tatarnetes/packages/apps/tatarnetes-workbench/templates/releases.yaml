@@ -1,0 +1,34 @@
+{{- $parts := dict "tatarnetes" (dict "cluster" (required "cluster: name a Kubernetes application of this tenant" .Values.cluster) "host" .Values.hosts.headlamp) }}
+{{- if .Values.handbook }}
+{{- $_ := set $parts "tatarnetes-handbook" (dict "host" .Values.hosts.handbook) }}
+{{- end }}
+{{- if .Values.lab }}
+{{- $_ := set $parts "tatarnetes-lab" (dict "host" .Values.hosts.lab) }}
+{{- end }}
+{{- range $component, $values := $parts }}
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: {{ $.Release.Name }}-{{ $component | trimPrefix "tatarnetes-" }}
+  labels:
+    app.kubernetes.io/name: tatarnetes-workbench
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/part-of: tatarnetes
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+    # Cozystack hands releases with this key out to the controllers that serve
+    # tenants, as it does with the addons of its Kubernetes application.
+    sharding.fluxcd.io/key: tenants
+spec:
+  chartRef:
+    kind: ExternalArtifact
+    name: tatarnetes-apps-default-{{ $component }}
+    namespace: cozy-system
+  interval: 5m
+  timeout: 10m
+  # The ingress class and the certificate issuer of the tenant, as the
+  # platform gives them to every application.
+  valuesFrom:
+    - {kind: Secret, name: cozystack-values}
+  values: {{- toYaml $values | nindent 4 }}
+{{- end }}

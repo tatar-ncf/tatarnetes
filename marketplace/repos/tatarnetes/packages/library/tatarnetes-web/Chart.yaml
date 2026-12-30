@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tatarnetes-web
+description: "The parts that the Tatarnetes web applications share"
+type: library
+version: 0.1.0

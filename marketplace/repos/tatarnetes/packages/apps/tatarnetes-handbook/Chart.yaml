@@ -1,0 +1,8 @@
+apiVersion: v2
+name: tatarnetes-handbook
+description: "The Tatarnetes handbook in English and Tatar"
+type: application
+version: 0.1.0
+icon: /logos/tatarnetes-handbook.svg
+dependencies:
+  - {name: tatarnetes-web, version: 0.1.0, repository: ""}

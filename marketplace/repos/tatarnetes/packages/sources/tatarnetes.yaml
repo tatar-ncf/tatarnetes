@@ -1,0 +1,45 @@
+# The Tatarnetes repository of the Cozystack catalog. It is one OCI artifact
+# with one tag, and it has one variant: the name of a chart's artifact is
+# <source>-<variant>-<component>, and the application definitions and the
+# HelmReleases of the applications name their charts that way.
+apiVersion: cozystack.io/v1alpha1
+kind: PackageSource
+metadata:
+  name: tatarnetes.apps
+spec:
+  sourceRef:
+    kind: OCIRepository
+    name: tatarnetes
+    namespace: cozy-system
+    path: /
+  variants:
+    - name: default
+      dependsOn:
+        - cozystack.cozystack-engine # the CRD of ApplicationDefinition
+      libraries:
+        - name: tatarnetes-web
+          path: library/tatarnetes-web
+      components:
+        # Only a component with an install block is installed when the
+        # repository is connected. Tenants order the applications.
+        - name: tatarnetes
+          path: apps/tatarnetes
+          libraries: [tatarnetes-web]
+        - name: tatarnetes-handbook
+          path: apps/tatarnetes-handbook
+          libraries: [tatarnetes-web]
+        - name: tatarnetes-lab
+          path: apps/tatarnetes-lab
+          libraries: [tatarnetes-web]
+        - name: tatarnetes-workbench
+          path: apps/tatarnetes-workbench
+        # The two charts that tatarnetes puts into a tenant's cluster.
+        - name: tatarnetes-freeze
+          path: system/tatarnetes-freeze
+        - name: tatarnetes-toolbox
+          path: system/tatarnetes-toolbox
+        - name: tatarnetes-rd
+          path: system/tatarnetes-rd
+          install:
+            namespace: cozy-system
+            releaseName: tatarnetes-rd

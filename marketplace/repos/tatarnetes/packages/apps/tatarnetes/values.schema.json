@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Chart Values",
+  "type": "object",
+  "$comment": "The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.",
+  "required": [
+    "cluster"
+  ],
+  "properties": {
+    "cluster": {
+      "description": "Name of the tenant's Kubernetes application to install Tatarnetes into.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+    },
+    "freeze": {
+      "description": "The admission webhook that keeps namespaces with the label tatar-ncf.github.io/change-freeze unchanged on holidays.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "enabled": {
+          "description": "Install the webhook.",
+          "type": "boolean",
+          "default": true
+        },
+        "mode": {
+          "description": "enforce refuses changes, warn lets them through with a warning in every labelled namespace.",
+          "type": "string",
+          "enum": [
+            "enforce",
+            "warn"
+          ],
+          "default": "enforce"
+        },
+        "timezone": {
+          "description": "Time zone that decides which day it is.",
+          "type": "string",
+          "minLength": 1,
+          "default": "Europe/Moscow"
+        },
+        "newYear": {
+          "description": "Freeze also from December 31 to January 8.",
+          "type": "boolean",
+          "default": false
+        },
+        "holidays": {
+          "description": "Calendar to use instead of the built-in one: lines in the format of data/holidays.tt.",
+          "type": "string",
+          "default": ""
+        },
+        "today": {
+          "description": "Pretend that today is this date, YYYY-MM-DD, to try the freeze out.",
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$",
+          "default": ""
+        }
+      }
+    },
+    "toolbox": {
+      "description": "A pod with ayda inside the cluster.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "enabled": {
+          "description": "Install the pod.",
+          "type": "boolean",
+          "default": true
+        },
+        "role": {
+          "description": "What ayda may do: view, edit or admin, the cluster roles of Kubernetes, in all namespaces.",
+          "type": "string",
+          "enum": [
+            "view",
+            "edit",
+            "admin"
+          ],
+          "default": "view"
+        }
+      }
+    },
+    "headlamp": {
+      "description": "Serve Headlamp with the Tatarnetes plugin. It asks each user for a token of the cluster.",
+      "type": "boolean",
+      "default": true
+    },
+    "host": {
+      "description": "Host name to serve Headlamp at, over HTTPS. Without one Headlamp has only a Service.",
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$",
+      "default": ""
+    }
+  }
+}

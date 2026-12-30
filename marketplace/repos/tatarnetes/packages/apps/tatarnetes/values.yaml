@@ -1,0 +1,42 @@
+##
+## @section The cluster
+##
+
+## @param {string} cluster - Name of the tenant's Kubernetes application to install Tatarnetes into. Tatarnetes uses the Secret kubernetes-<cluster>-admin-kubeconfig that this application makes.
+cluster: ""
+
+##
+## @section The change freeze
+##
+
+## @param {Freeze} freeze - The admission webhook that keeps namespaces with the label tatar-ncf.github.io/change-freeze unchanged on holidays.
+## @field {bool} enabled - Install the webhook.
+## @field {string} mode - enforce refuses changes, warn lets them through with a warning in every labelled namespace.
+## @field {string} timezone - Time zone that decides which day it is.
+## @field {bool} newYear - Freeze also from December 31 to January 8.
+## @field {string} holidays - Calendar to use instead of the built-in one: lines in the format of data/holidays.tt.
+## @field {string} today - Pretend that today is this date, YYYY-MM-DD, to try the freeze out.
+freeze:
+  enabled: true
+  mode: enforce
+  timezone: Europe/Moscow
+  newYear: false
+  holidays: ""
+  today: ""
+
+##
+## @section Tools
+##
+
+## @param {Toolbox} toolbox - A pod with ayda inside the cluster.
+## @field {bool} enabled - Install the pod.
+## @field {string} role - What ayda may do: view, edit or admin, the cluster roles of Kubernetes, in all namespaces.
+toolbox:
+  enabled: true
+  role: view
+
+## @param {bool} headlamp - Serve Headlamp with the Tatarnetes plugin. It asks each user for a token of the cluster.
+headlamp: true
+
+## @param {string} [host] - Host name to serve Headlamp at, over HTTPS. Without one Headlamp has only a Service.
+host: ""

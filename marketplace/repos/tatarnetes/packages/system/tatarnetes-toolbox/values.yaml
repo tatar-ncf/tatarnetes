@@ -1,0 +1,2 @@
+## @param {string} role - Cluster role of ayda: view, edit or admin.
+role: view

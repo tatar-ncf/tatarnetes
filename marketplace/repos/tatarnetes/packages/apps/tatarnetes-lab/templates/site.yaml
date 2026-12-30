@@ -1,0 +1,5 @@
+{{ include "tatarnetes-web.site" (dict "root" . "start" "labs/index.html") }}
+---
+{{ include "tatarnetes-web.service" . }}
+---
+{{ include "tatarnetes-web.ingress" . }}

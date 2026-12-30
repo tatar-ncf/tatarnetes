@@ -1,0 +1,93 @@
+{{- if .Values.headlamp }}
+{{- $image := .Files.Get "images/headlamp.tag" | trim }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "tatarnetes-web.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "tatarnetes-web.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "tatarnetes-web.selector" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        # Headlamp acts with the credentials of its kubeconfig for everyone who
+        # opens it. It gets one that has only the address and the CA of the
+        # cluster, and so asks every user for a token. The Secret with the
+        # administrator's certificate stays out of the Headlamp container.
+        - name: address
+          image: {{ $image | quote }}
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              field() { awk -v k="$1:" '$1 == k || $1 == "-" && $2 == k {print $NF; exit}' /admin/kubeconfig; }
+              server=$(field server); ca=$(field certificate-authority-data)
+              [ -n "$server" ] && [ -n "$ca" ] || { echo "the kubeconfig has no server or no certificate-authority-data" >&2; exit 1; }
+              cat > /kube/config <<EOF
+              apiVersion: v1
+              kind: Config
+              current-context: $CLUSTER
+              clusters:
+              - name: $CLUSTER
+                cluster:
+                  server: $server
+                  certificate-authority-data: $ca
+              contexts:
+              - name: $CLUSTER
+                context:
+                  cluster: $CLUSTER
+                  user: ""
+              EOF
+          env:
+            - {name: CLUSTER, value: {{ .Values.cluster | quote }}}
+          resources: &small
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: admin, mountPath: /admin, readOnly: true}
+            - {name: kube, mountPath: /kube}
+      containers:
+        - name: headlamp
+          image: {{ $image | quote }}
+          args: [-kubeconfig=/kube/config]
+          ports:
+            - {name: http, containerPort: 4466}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            initialDelaySeconds: 20
+          resources: *small
+          securityContext: *locked
+          volumeMounts:
+            - {name: kube, mountPath: /kube, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: home, mountPath: /home/headlamp}
+      volumes:
+        - name: admin
+          secret:
+            secretName: {{ include "tatarnetes.kubeconfigSecret" . }}
+            items:
+              - {key: super-admin.svc, path: kubeconfig}
+        - {name: kube, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+        - {name: home, emptyDir: {}}
+---
+{{ include "tatarnetes-web.service" . }}
+---
+{{ include "tatarnetes-web.ingress" . }}
+{{- end }}

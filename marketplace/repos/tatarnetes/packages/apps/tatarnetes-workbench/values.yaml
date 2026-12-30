@@ -1,0 +1,29 @@
+##
+## @section The cluster
+##
+
+## @param {string} cluster - Name of the tenant's Kubernetes application to install Tatarnetes into.
+cluster: ""
+
+##
+## @section Learning
+##
+
+## @param {bool} handbook - Install the handbook.
+handbook: true
+
+## @param {bool} lab - Install the browser labs.
+lab: true
+
+##
+## @section Hosts
+##
+
+## @param {Hosts} hosts - Host names, served over HTTPS. A part without one has only a Service.
+## @field {string} headlamp - Host name of Headlamp.
+## @field {string} handbook - Host name of the handbook.
+## @field {string} lab - Host name of the labs.
+hosts:
+  headlamp: ""
+  handbook: ""
+  lab: ""

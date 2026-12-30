@@ -1,0 +1,9 @@
+##
+## @section Common parameters
+##
+
+## @param {string} [host] - Host name to serve the pages at, over HTTPS. Without one the application has only a Service.
+host: ""
+
+## @param {int} replicas - Number of replicas.
+replicas: 1

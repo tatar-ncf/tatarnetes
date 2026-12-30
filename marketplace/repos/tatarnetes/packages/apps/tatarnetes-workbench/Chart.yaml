@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tatarnetes-workbench
+description: "Tatarnetes for a cluster, its handbook and its labs, installed as one application"
+type: application
+version: 0.1.0
+icon: /logos/tatarnetes-workbench.svg

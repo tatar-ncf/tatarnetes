@@ -1,0 +1,12 @@
+{{- with .Values.freeze }}
+{{- if .enabled }}
+{{- $values := dict "mode" .mode "timezone" .timezone "holidays" .holidays "today" .today "newYear" (dict "enabled" .newYear) }}
+{{ include "tatarnetes.release" (dict "root" $ "component" "tatarnetes-freeze" "values" $values) }}
+{{- end }}
+{{- end }}
+---
+{{- with .Values.toolbox }}
+{{- if .enabled }}
+{{ include "tatarnetes.release" (dict "root" $ "component" "tatarnetes-toolbox" "values" (dict "role" .role)) }}
+{{- end }}
+{{- end }}

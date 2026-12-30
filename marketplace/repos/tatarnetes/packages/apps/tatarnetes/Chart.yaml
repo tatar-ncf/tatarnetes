@@ -1,0 +1,8 @@
+apiVersion: v2
+name: tatarnetes
+description: "Tatarnetes for a tenant Kubernetes cluster: the holiday change freeze, ayda and Headlamp in Tatar"
+type: application
+version: 0.1.0
+icon: /logos/tatarnetes.svg
+dependencies:
+  - {name: tatarnetes-web, version: 0.1.0, repository: ""}

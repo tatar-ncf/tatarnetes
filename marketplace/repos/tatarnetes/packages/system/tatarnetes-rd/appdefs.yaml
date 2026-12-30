@@ -1,0 +1,41 @@
+# What this repository shows in the Cozystack catalog. tools/gen-appdefs.py
+# makes cozyrds/ from it, from values.schema.json and from the logo of each
+# chart; the order of the form's fields is the order in the schema.
+packageSource: tatarnetes.apps
+variant: default
+artifactNamespace: cozy-system
+category: Tatarnetes
+
+apps:
+  - component: tatarnetes
+    kind: Tatarnetes
+    singular: Tatarnetes
+    plural: Tatarnetes
+    pluralName: tatarnetesclusters
+    description: A Tatar edition for a tenant Kubernetes cluster with a holiday change freeze, ayda and Headlamp
+    tags: [kubernetes, admission-webhook, headlamp, tatar]
+    weight: 10
+  - component: tatarnetes-handbook
+    kind: TatarnetesHandbook
+    singular: Tatarnetes Handbook
+    plural: Tatarnetes Handbooks
+    pluralName: tatarneteshandbooks
+    description: The Tatarnetes handbook in English and Tatar, with the glossary of Kubernetes
+    tags: [documentation, tatar]
+    weight: 20
+  - component: tatarnetes-lab
+    kind: TatarnetesLab
+    singular: Tatarnetes Lab
+    plural: Tatarnetes Labs
+    pluralName: tatarneteslabs
+    description: Five browser exercises with ayda and the change freeze on a simulated cluster
+    tags: [education, workshop, tatar]
+    weight: 30
+  - component: tatarnetes-workbench
+    kind: TatarnetesWorkbench
+    singular: Tatarnetes Workbench
+    plural: Tatarnetes Workbenches
+    pluralName: tatarnetesworkbenches
+    description: Tatarnetes for a cluster, its handbook and its labs installed as one application
+    tags: [environment, education, kubernetes, tatar]
+    weight: 40
