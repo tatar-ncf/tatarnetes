@@ -1,0 +1,19 @@
+name: cozypkg
+description: Builds cozypkg from a pinned commit of Cozystack, as no release has its validate command yet
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: stable
+        cache: false
+    - shell: bash
+      env:
+        COZYSTACK: ff52aeb44e54d5e851ca18a343e7b66a15c9e571
+      run: |
+        set -euo pipefail
+        git clone --quiet --filter=blob:none --no-checkout https://github.com/cozystack/cozystack.git "$RUNNER_TEMP/cozystack"
+        git -C "$RUNNER_TEMP/cozystack" checkout --quiet "$COZYSTACK"
+        cd "$RUNNER_TEMP/cozystack"
+        go build -o "$RUNNER_TEMP/bin/cozypkg" ./cmd/cozypkg
+        echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
